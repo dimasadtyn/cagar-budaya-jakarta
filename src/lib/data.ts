@@ -5,6 +5,7 @@ import { z } from "zod";
 import mentah from "../../data/heritage-sites.json";
 import berandaMentah from "../../data/home.json";
 import tambahanMentah from "../../data/supplements.json";
+import survei2022Mentah from "../../data/survey-2022.json";
 import fotoMentah from "../../data/photos.json";
 import { berkasFoto, DaftarFotoSchema } from "./photos";
 import { dokumenCari } from "./search";
@@ -12,10 +13,15 @@ import { jarakMeter } from "./geo";
 import { ringkas } from "./summary";
 import { DataSchema, JENIS, TambahanSchema, WILAYAH, type CagarBudaya, type Jenis, type Wilayah } from "./schema";
 
-const tambahan = TambahanSchema.parse(tambahanMentah);
-const tanpaPasangan = Object.keys(tambahan).filter((slug) => !mentah.some((cb) => cb.slug === slug));
-if (tanpaPasangan.length)
-  throw new Error(`data/supplements.json memuat slug yang tidak dikenal: ${tanpaPasangan.join(", ")}`);
+function bacaTambahan(isi: unknown, berkas: string) {
+  const hasil = TambahanSchema.parse(isi);
+  const tanpaPasangan = Object.keys(hasil).filter((slug) => !mentah.some((cb) => cb.slug === slug));
+  if (tanpaPasangan.length) throw new Error(`${berkas} memuat slug yang tidak dikenal: ${tanpaPasangan.join(", ")}`);
+  return hasil;
+}
+
+const survei2022 = bacaTambahan(survei2022Mentah, "data/survey-2022.json");
+const tambahan = bacaTambahan(tambahanMentah, "data/supplements.json");
 
 const daftarFoto = DaftarFotoSchema.parse(fotoMentah);
 const fotoTanpaPasangan = Object.keys(daftarFoto.objek).filter((slug) => !mentah.some((cb) => cb.slug === slug));
@@ -33,15 +39,21 @@ const fotoObjek = (slug: string) => {
       ...jalur,
       kredit: o.kredit ?? daftarFoto.kredit,
       lisensi: o.lisensi ?? daftarFoto.lisensi,
-      ...(f.keterangan && { keterangan: f.keterangan }),
     };
   });
 };
 
 const semua: CagarBudaya[] = DataSchema.parse(
   mentah.map((cb) => {
+    const s = survei2022[cb.slug];
     const t = tambahan[cb.slug];
-    return { ...cb, ...t, foto: [...fotoObjek(cb.slug), ...(t?.foto ?? [])] };
+    return {
+      ...cb,
+      ...s,
+      ...t,
+      rincian: { ...s?.rincian, ...t?.rincian },
+      foto: [...fotoObjek(cb.slug), ...(t?.foto ?? [])],
+    };
   }),
 );
 const perSlug = new Map(semua.map((cb) => [cb.slug, cb]));

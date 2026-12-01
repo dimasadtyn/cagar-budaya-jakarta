@@ -78,7 +78,7 @@ export function dokumenCari(cb: CagarBudaya, namaKawasan: string | null): Dokume
       ...cb.wilayah.flatMap((w) => [LABEL.id.wilayah[w], LABEL.en.wilayah[w]]),
       cb.nomor_sk,
     ]),
-    isi: gabung([cb.deskripsi, cb.nilai_penting, ...Object.values(cb.rincian)]),
+    isi: gabung([cb.nilai_penting, ...Object.values(cb.rincian)]),
   };
 }
 

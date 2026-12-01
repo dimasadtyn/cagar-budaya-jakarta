@@ -5,9 +5,11 @@ import { berkasFoto, DaftarFotoSchema, LEBAR_BESAR, LEBAR_KECIL } from "../src/l
 import type { Jenis, Wilayah } from "../src/lib/schema";
 import { tulisProgres } from "./photo-progress";
 
-const sumber = process.argv[2] ?? process.env.FOTO_SUMBER;
+const argumen = process.argv.slice(2);
+const ulang = argumen.includes("--ulang");
+const sumber = argumen.find((a) => !a.startsWith("--")) ?? process.env.FOTO_SUMBER;
 if (!sumber || !existsSync(sumber)) {
-  console.error('Pakai: npm run photos -- "<folder foto asli>"');
+  console.error('Pakai: npm run photos -- "<folder foto asli>" [--ulang]');
   process.exit(1);
 }
 
@@ -28,17 +30,32 @@ const peringatan: string[] = [];
 let dibuat = 0;
 let dilewati = 0;
 
-async function ubah(asal: string, tujuan: string, lebar: number, kualitas: number) {
-  if (existsSync(tujuan) && statSync(tujuan).mtimeMs >= statSync(asal).mtimeMs) {
+function tandaAir(teks: string, lebar: number, tinggi: number) {
+  const ukuran = Math.round(lebar * 0.018);
+  const x = lebar - Math.round(lebar * 0.025);
+  const y = tinggi - Math.round(lebar * 0.025) - Math.round(ukuran * 0.3);
+  const aman = teks.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return Buffer.from(`<svg width="${lebar}" height="${tinggi}" xmlns="http://www.w3.org/2000/svg">
+<style>text{font-family:Inter,"Segoe UI",Arial,sans-serif;font-size:${ukuran}px;font-weight:600;text-anchor:end}</style>
+<text x="${x + 1.5}" y="${y + 1.5}" fill="#000" fill-opacity="0.35">${aman}</text>
+<text x="${x}" y="${y}" fill="#fff" fill-opacity="0.85">${aman}</text>
+</svg>`);
+}
+
+async function ubah(asal: string, tujuan: string, lebar: number, kualitas: number, tanda?: string) {
+  if (!ulang && existsSync(tujuan) && statSync(tujuan).mtimeMs >= statSync(asal).mtimeMs) {
     dilewati++;
     return;
   }
-  await sharp(asal, { limitInputPixels: false })
+  const { data, info } = await sharp(asal, { limitInputPixels: false })
     .rotate()
     .resize({ width: lebar, withoutEnlargement: true })
     .toColorspace("srgb")
-    .webp({ quality: kualitas, effort: 5 })
-    .toFile(tujuan);
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const gambar = sharp(data, { raw: info });
+  if (tanda) gambar.composite([{ input: tandaAir(tanda, info.width, info.height) }]);
+  await gambar.webp({ quality: kualitas, effort: 5 }).toFile(tujuan);
   dibuat++;
 }
 
@@ -77,7 +94,7 @@ for (const [slug, o] of Object.entries(daftar.objek)) {
       if (diharapkan.has(p)) masalah.push(`${slug}: dua berkas menghasilkan nama yang sama (${p})`);
       diharapkan.add(p);
     }
-    await ubah(asal, join("public", berkas), LEBAR_BESAR, 74);
+    await ubah(asal, join("public", berkas), LEBAR_BESAR, 74, `© ${o.kredit ?? daftar.kredit}`);
     await ubah(asal, join("public", kecil), LEBAR_KECIL, 70);
   }
 

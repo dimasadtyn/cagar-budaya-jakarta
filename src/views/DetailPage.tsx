@@ -15,7 +15,7 @@ import { anggotaKawasan, cariCagarBudaya, daftarCagarBudaya, terdekat } from "@/
 import { formatJarak, formatKoordinat } from "@/lib/geo";
 import { alternatif, JENIS_EN, LABEL, RUTE, skPendek, tautan, type Bahasa } from "@/lib/labels";
 import { ringkas } from "@/lib/summary";
-import { EMAIL_KOREKSI, PENERBIT, URL_SITUS } from "@/lib/site";
+import { EMAIL_KONTAK, PENERBIT, URL_SITUS } from "@/lib/site";
 import { JENIS, type CagarBudaya, type Jenis } from "@/lib/schema";
 import { TEKS } from "@/lib/messages";
 import css from "./detail.module.css";
@@ -163,8 +163,10 @@ export default function DetailPage({ b, jenis, slug }: { b: Bahasa; jenis: strin
     : [];
   const titikAnggota = anggota.flatMap((a) => keTitik(a, b, `${l.jenis[a.jenis]} · ${a.alamat}`));
   const foto = cb.foto[0];
+  const sejarah = cb.sejarah ?? cb.nilai_penting;
   const ringkasan =
     !cb.deskripsi &&
+    !cb.sejarah &&
     cb.nilai_penting &&
     cb.nilai_penting.length <= PANJANG_RINGKASAN &&
     !cb.nilai_penting.includes("\n")
@@ -177,11 +179,11 @@ export default function DetailPage({ b, jenis, slug }: { b: Bahasa; jenis: strin
     : encodeURIComponent(`${cb.nama}, ${cb.alamat}`);
   const jelajah = RUTE.jelajah[b];
   const urlMaps = `https://www.google.com/maps/search/?api=1&query=${tujuan}`;
-  const mailKoreksi = `mailto:${EMAIL_KOREKSI}?subject=${encodeURIComponent(t.koreksiSubjek(cb.nama, cb.id))}&body=${encodeURIComponent(`${URL_SITUS}${tautan(cb, b)}\n\n`)}`;
+  const mailKoreksi = `mailto:${EMAIL_KONTAK}?subject=${encodeURIComponent(t.koreksiSubjek(cb.nama, cb.id))}&body=${encodeURIComponent(`${URL_SITUS}${tautan(cb, b)}\n\n`)}`;
 
   const isi = [
     cb.deskripsi && { id: "deskripsi", label: t.deskripsi },
-    cb.nilai_penting && !ringkasan && { id: "sejarah", label: t.sejarah },
+    sejarah && !ringkasan && { id: "sejarah", label: t.sejarah },
     cb.model_3d && { id: "model-3d", label: TEKS[b].model3d },
     adaKondisi && { id: "kondisi", label: t.kondisi },
     anggota.length > 0 && { id: "anggota", label: t.anggota },
@@ -286,14 +288,22 @@ export default function DetailPage({ b, jenis, slug }: { b: Bahasa; jenis: strin
               foto={cb.foto.map((f, i) => ({
                 src: f.berkas,
                 kecil: f.kecil,
-                alt: f.keterangan ? `${cb.nama}: ${f.keterangan}` : i ? `${cb.nama}, ${t.fotoKe(i + 1)}` : cb.nama,
+                alt: i ? `${cb.nama}, ${t.fotoKe(i + 1)}` : cb.nama,
                 kredit: `${TEKS[b].foto}: ${f.kredit} · ${f.lisensi}`,
+                ...(f.kredit === PENERBIT.name && { ketentuan: `${RUTE.tentang[b]}#hak-cipta` }),
               }))}
             />
             <figcaption>
-              <span className="dulu">{foto.keterangan ?? cb.nama}</span>
               <span>
                 {TEKS[b].foto}: {foto.kredit} · {foto.lisensi}
+                {foto.kredit === PENERBIT.name && (
+                  <>
+                    {" · "}
+                    <Link href={`${RUTE.tentang[b]}#hak-cipta`} className={css.ketentuan}>
+                      {TEKS[b].album.dilarang}
+                    </Link>
+                  </>
+                )}
               </span>
             </figcaption>
           </figure>
@@ -331,18 +341,28 @@ export default function DetailPage({ b, jenis, slug }: { b: Bahasa; jenis: strin
       {cb.deskripsi && (
         <Section id="deskripsi" judul={t.deskripsi}>
           {t.hanyaId && <p className={css.hanyaId}>{t.hanyaId}</p>}
-          <div className={`${css.prosa} ${css.prosaDeskripsi}`} lang={asli}>
+          <div className={css.prosa} lang={asli}>
             <Paragraphs teks={cb.deskripsi} />
           </div>
         </Section>
       )}
 
-      {cb.nilai_penting && !ringkasan && (
+      {sejarah && !ringkasan && (
         <Section id="sejarah" judul={t.sejarah} latar={cb.deskripsi ? css.latarArsip : undefined}>
           {t.hanyaId && !cb.deskripsi && <p className={css.hanyaId}>{t.hanyaId}</p>}
           <div className={css.prosa} lang={asli}>
-            <History teks={cb.nilai_penting} />
+            <History teks={sejarah} />
           </div>
+          {cb.sejarah && cb.sumber_sejarah.length > 0 && (
+            <div className={css.sumberSejarah}>
+              <p className="label">{t.sumberSejarah}</p>
+              <ul lang={asli}>
+                {cb.sumber_sejarah.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Section>
       )}
 

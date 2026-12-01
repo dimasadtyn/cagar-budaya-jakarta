@@ -15,34 +15,32 @@ npm run dev
 
 Buka http://localhost:3000. Untuk build produksi, buat `.env.local` berisi `NEXT_PUBLIC_SITE_URL=https://alamat-website` lalu jalankan `npm run build`; hasilnya di `out/`.
 
-| Perintah            | Fungsi                                                                          |
-| ------------------- | ------------------------------------------------------------------------------- |
-| `npm run dev`       | Server pengembangan                                                             |
-| `npm run build`     | Build statis ke `out/`                                                          |
-| `npm run import`    | Excel di `data/source/` → `data/heritage-sites.json` + `data/import-report.csv` |
-| `npm run models`    | IFC di `data/source/models/` → `public/models/*/model.glb` (butuh Python)       |
-| `npm run preview`   | Build lalu jalankan secara lokal di runtime Cloudflare                          |
-| `npm run deploy`    | Build lalu terbitkan ke Cloudflare (butuh `npx wrangler login`)                 |
-| `npm test`          | Test skrip impor (parser koordinat, normalisasi nama dan slug)                  |
-| `npm run typecheck` | Pemeriksaan tipe TypeScript                                                     |
-| `npm run lint`      | ESLint                                                                          |
-| `npm run format`    | Prettier                                                                        |
+| Perintah            | Fungsi                                                                    |
+| ------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`       | Server pengembangan                                                       |
+| `npm run build`     | Build statis ke `out/`                                                    |
+| `npm run import`    | `data/cagar-budaya.xlsx` → `data/heritage-sites.json`                     |
+| `npm run models`    | IFC di `data/source/models/` → `public/models/*/model.glb` (butuh Python) |
+| `npm run preview`   | Build lalu jalankan secara lokal di runtime Cloudflare                    |
+| `npm run deploy`    | Build lalu terbitkan ke Cloudflare (butuh `npx wrangler login`)           |
+| `npm test`          | Test parser koordinat, normalisasi teks dan slug, pencarian               |
+| `npm run typecheck` | Pemeriksaan tipe TypeScript                                               |
+| `npm run lint`      | ESLint                                                                    |
+| `npm run format`    | Prettier                                                                  |
 
 ## Alur data
 
 ```
-Excel Disbud ─┐
-              ├─(npm run import)──> data/heritage-sites.json ─┐
-corrections.json ─┘        │                                   ├─(npm run build)──> out/ ──> server Disbud
-                       │                  supplements.json ───┘
-                       └──> data/import-report.csv   baris bermasalah, dikirim balik ke Disbud
+data/cagar-budaya.xlsx ─(npm run import)─> data/heritage-sites.json ─┐
+                         survey-2022.json, supplements.json, photos ─┴─(npm run build)─> out/ ─> server Disbud
 ```
 
-- `data/corrections.json`: perbaikan nilai Excel (mis. koordinat), diterapkan saat impor.
-- `data/supplements.json`: isian yang tidak ada di Excel (deskripsi, kondisi, foto, bacaan), digabung saat build.
+- `data/cagar-budaya.xlsx`: data utama 333 cagar budaya, satu baris per objek. Diedit langsung oleh pengelola; petunjuk tiap kolom ada di sheet Petunjuk.
+- `data/survey-2022.json`: deskripsi, sejarah, dan kondisi 209 objek dari laporan Pemutakhiran Data Cagar Budaya 2022.
+- `data/supplements.json`: isian yang tidak ada di Excel (deskripsi, kondisi, foto, bacaan), digabung saat build dan menimpa `survey-2022.json`.
 - `data/photos.json`: foto objek per slug; `npm run photos` mengonversinya dari folder foto asli ke `public/photos/`.
 
-Excel mentah tidak masuk repo karena memuat data pribadi narahubung. Lihat [data/source/README.md](data/source/README.md).
+Excel ini tidak memuat nama atau nomor telepon narahubung, sehingga aman masuk repo.
 
 ## Struktur
 

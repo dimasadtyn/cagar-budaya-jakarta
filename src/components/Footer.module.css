@@ -75,6 +75,16 @@
   color: var(--kaki-redup);
 }
 
+.kecil p + p {
+  margin-top: 0.5rem;
+}
+
+.kecil a {
+  color: var(--kaki-tautan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 47.99rem) {
   .tautan {
     grid-template-columns: repeat(2, minmax(0, 1fr));

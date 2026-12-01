@@ -5,7 +5,7 @@ import { daftarCagarBudaya, denganModel3D, jumlahPerJenis } from "@/lib/data";
 import { alternatif, LABEL, RUTE, type Bahasa } from "@/lib/labels";
 import { JENIS } from "@/lib/schema";
 import { TEKS } from "@/lib/messages";
-import { EMAIL_KOREKSI } from "@/lib/site";
+import { EMAIL_KONTAK } from "@/lib/site";
 import css from "./shared.module.css";
 
 const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
@@ -60,6 +60,15 @@ const ISI = {
         bawah setiap foto.
       </p>
     ),
+    hakCipta: "Hak cipta foto",
+    teksHakCipta: (
+      <p>
+        Seluruh foto cagar budaya di situs ini milik Dinas Kebudayaan Provinsi DKI Jakarta dan dilindungi Undang-Undang
+        Nomor 28 Tahun 2014 tentang Hak Cipta. Dilarang menyalin, mengubah, menghapus tanda air, atau menggunakan foto
+        untuk keperluan apa pun tanpa izin tertulis dari Dinas Kebudayaan. Permohonan izin dapat dikirim ke{" "}
+        <a href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a>.
+      </p>
+    ),
     privasi: "Privasi",
     teksPrivasi: (
       <>
@@ -81,7 +90,8 @@ const ISI = {
     teksKontak: (
       <p>
         Menemukan data yang keliru, punya foto, atau informasi tambahan tentang sebuah cagar budaya? Kirim ke{" "}
-        <a href={`mailto:${EMAIL_KOREKSI}`}>{EMAIL_KOREKSI}</a>. Setiap masukan diperiksa sebelum katalog diperbarui.
+        <a href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a>. Setiap masukan diperiksa sebelum katalog diperbarui.
+        Alamat yang sama dipakai untuk mengajukan izin penggunaan foto.
       </p>
     ),
   },
@@ -130,6 +140,15 @@ const ISI = {
         below each photo.
       </p>
     ),
+    hakCipta: "Photo copyright",
+    teksHakCipta: (
+      <p>
+        All heritage photos on this site belong to the Department of Culture, DKI Jakarta Province, and are protected
+        under Indonesian Law No. 28 of 2014 on Copyright. Copying, altering, removing watermarks from, or using the
+        photos for any purpose without written permission from the Department of Culture is prohibited. Requests for
+        permission can be sent to <a href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a>.
+      </p>
+    ),
     privasi: "Privacy",
     teksPrivasi: (
       <>
@@ -157,8 +176,8 @@ const ISI = {
     teksKontak: (
       <p>
         Found an error, or have photos or more information about a heritage site? Email{" "}
-        <a href={`mailto:${EMAIL_KOREKSI}`}>{EMAIL_KOREKSI}</a>. Every submission is checked before the catalogue is
-        updated.
+        <a href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a>. Every submission is checked before the catalogue is
+        updated. Requests for permission to use the photos go to the same address.
       </p>
     ),
   },
@@ -231,6 +250,9 @@ export default function AboutPage({ b }: { b: Bahasa }) {
       </Section>
       <Section id="peta" judul={isi.peta}>
         {isi.teksPeta}
+      </Section>
+      <Section id="hak-cipta" judul={isi.hakCipta}>
+        {isi.teksHakCipta}
       </Section>
       {isi.bahasa && (
         <Section id="bahasa" judul={isi.bahasa}>

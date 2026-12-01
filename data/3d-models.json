@@ -1,13 +1,9 @@
 {
-  "museum sejarah jakarta": {
+  "museum-sejarah-jakarta": {
     "model": "/models/sejarah-jakarta/model.glb",
     "point_cloud": []
   },
-  "museum tekstil": {
-    "model": "/models/tekstil/model.glb",
-    "point_cloud": []
-  },
-  "museum seni rupa dan keramik": {
+  "museum-seni-rupa-dan-keramik": {
     "model": "/models/seni-rupa-dan-keramik/model.glb",
     "point_cloud": [
       "/models/seni-rupa-dan-keramik/point-cloud-1.webp",
@@ -20,7 +16,11 @@
       "/models/seni-rupa-dan-keramik/point-cloud-8.webp"
     ]
   },
-  "museum wayang": {
+  "museum-tekstil": {
+    "model": "/models/tekstil/model.glb",
+    "point_cloud": []
+  },
+  "museum-wayang-no-27": {
     "model": "/models/wayang/model.glb",
     "point_cloud": [
       "/models/wayang/point-cloud-1.webp",
@@ -30,7 +30,7 @@
       "/models/wayang/point-cloud-5.webp"
     ]
   },
-  "museum bahari": {
+  "museum-bahari": {
     "model": "/models/bahari/model.glb",
     "point_cloud": [
       "/models/bahari/point-cloud-1.webp",

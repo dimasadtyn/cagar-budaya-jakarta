@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { Bahasa } from "@/lib/labels";
 import { TEKS } from "@/lib/messages";
 import css from "./PhotoAlbum.module.css";
 
-type Foto = { src: string; alt: string; kecil?: string; kredit?: string };
+type Foto = { src: string; alt: string; kecil?: string; kredit?: string; ketentuan?: string };
 type Zoom = { s: number; x: number; y: number };
 type Titik = { x: number; y: number };
 type Gerak =
@@ -261,6 +262,14 @@ export default function PhotoAlbum({ foto, b, sampul }: { foto: Foto[]; b: Bahas
             <figcaption>
               {t.urutan(indeks! + 1, foto.length)}
               {aktif.kredit && ` · ${aktif.kredit}`}
+              {aktif.ketentuan && (
+                <>
+                  {" · "}
+                  <Link href={aktif.ketentuan} className={css.ketentuan}>
+                    {t.dilarang}
+                  </Link>
+                </>
+              )}
             </figcaption>
           </figure>
         )}

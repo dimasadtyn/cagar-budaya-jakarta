@@ -1,6 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import type { Feature, FeatureCollection } from "geojson";
 import type { GeoJSONSource, Map as PetaMaplibre, StyleSpecification } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { Bahasa } from "@/lib/labels";
@@ -36,7 +37,7 @@ const BATAS_GESER: [[number, number], [number, number]] = [
   [107.8, -4.7],
 ];
 
-const LUAR_DKI: GeoJSON.Feature = {
+const LUAR_DKI: Feature = {
   type: "Feature",
   properties: {},
   geometry: {
@@ -83,7 +84,7 @@ function sesuaikan(gaya: StyleSpecification): StyleSpecification {
   };
 }
 
-const keGeoJSON = (titik: Titik[]): GeoJSON.FeatureCollection => ({
+const keGeoJSON = (titik: Titik[]): FeatureCollection => ({
   type: "FeatureCollection",
   features: titik.map((t) => ({
     type: "Feature",

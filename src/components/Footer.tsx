@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RUTE, type Bahasa } from "@/lib/labels";
 import { TEKS } from "@/lib/messages";
-import { EMAIL_KOREKSI } from "@/lib/site";
+import { EMAIL_KONTAK } from "@/lib/site";
 import css from "./Footer.module.css";
 
 export default function Footer({ b }: { b: Bahasa }) {
@@ -14,7 +14,7 @@ export default function Footer({ b }: { b: Bahasa }) {
           <p className={`dulu ${css.moto}`}>{t.moto}</p>
           <p>{t.dinas}</p>
           <p className={css.masukan}>
-            {t.kakiMasukan} <a href={`mailto:${EMAIL_KOREKSI}`}>{EMAIL_KOREKSI}</a>
+            {t.kakiMasukan} <a href={`mailto:${EMAIL_KONTAK}`}>{EMAIL_KONTAK}</a>
           </p>
         </div>
         <ul className={css.tautan}>
@@ -31,7 +31,12 @@ export default function Footer({ b }: { b: Bahasa }) {
             <Link href={RUTE.tentang[b]}>{t.menu.tentang}</Link>
           </li>
         </ul>
-        <p className={css.kecil}>{t.kakiAtribusi}</p>
+        <div className={css.kecil}>
+          <p>{t.kakiAtribusi}</p>
+          <p>
+            {t.kakiHakCipta} <Link href={`${RUTE.tentang[b]}#hak-cipta`}>{t.ketentuanFoto}</Link>
+          </p>
+        </div>
       </div>
     </footer>
   );

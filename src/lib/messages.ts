@@ -10,8 +10,10 @@ const id = {
   beranda: "Beranda",
   moto: "Merawat jejak kota, dari dulu hingga kini.",
   dinas: "Dinas Kebudayaan Provinsi DKI Jakarta",
-  kakiMasukan: "Punya foto atau koreksi data?",
+  kakiMasukan: "Koreksi data, kiriman foto, atau izin penggunaan foto:",
   kakiAtribusi: "Data cagar budaya dari Dinas Kebudayaan Provinsi DKI Jakarta. Peta © kontributor OpenStreetMap.",
+  kakiHakCipta: "Foto © Dinas Kebudayaan Provinsi DKI Jakarta. Dilarang menggunakan foto tanpa izin tertulis.",
+  ketentuanFoto: "Ketentuan penggunaan foto",
   dahulu: "dahulu",
   fotoBelum: (nama: string) => `Foto ${nama} belum tersedia`,
   foto: "Foto",
@@ -56,6 +58,7 @@ const id = {
 
   album: {
     buka: (alt: string) => `Perbesar: ${alt}`,
+    dilarang: "Dilarang digunakan tanpa izin",
     tutup: "Tutup",
     sebelumnya: "Foto sebelumnya",
     berikutnya: "Foto berikutnya",
@@ -127,6 +130,7 @@ const id = {
     lihatLokasi: "Lihat lokasi",
     isiHalaman: "Isi halaman",
     sejarah: "Sejarah",
+    sumberSejarah: "Sumber",
     semuaAnggota: (n: number, jenis: string) => `Lihat semua ${n} ${jenis.toLowerCase()}`,
     koreksiJudul: "Ada data yang kurang tepat?",
     koreksiTeks:
@@ -159,6 +163,7 @@ const id = {
       lokasi_simpan: "Lokasi simpan",
       luas: "Luas",
       zona: "Zona",
+      tahun_dibangun: "Tahun dibangun",
     },
     isiKawasan: "Isi kawasan",
     jumlahCagarBudaya: (n: number) => `${n} cagar budaya`,
@@ -181,6 +186,7 @@ const id = {
       "rusak-sedang": "Sedang",
       "rusak-berat": "Berat",
     },
+    bangunan: "Kondisi bangunan",
     lingkungan: "Lingkungan (makro)",
     keterancaman: "Keterancaman",
     ringkasanKawasan: "Ringkasan kondisi cagar budaya di dalam kawasan",
@@ -206,8 +212,11 @@ const en: Teks = {
   beranda: "Home",
   moto: "Caring for the city's traces, past and present.",
   dinas: "Department of Culture, DKI Jakarta Province",
-  kakiMasukan: "Have photos or corrections?",
+  kakiMasukan: "Corrections, photo submissions, or photo use permission:",
   kakiAtribusi: "Heritage data from the Department of Culture, DKI Jakarta Province. Map © OpenStreetMap contributors.",
+  kakiHakCipta:
+    "Photos © Department of Culture, DKI Jakarta Province. Use of the photos without written permission is prohibited.",
+  ketentuanFoto: "Photo terms of use",
   dahulu: "formerly",
   fotoBelum: (nama) => `Photo of ${nama} not yet available`,
   foto: "Photo",
@@ -252,6 +261,7 @@ const en: Teks = {
 
   album: {
     buka: (alt) => `Enlarge: ${alt}`,
+    dilarang: "Do not use without permission",
     tutup: "Close",
     sebelumnya: "Previous photo",
     berikutnya: "Next photo",
@@ -321,6 +331,7 @@ const en: Teks = {
     lihatLokasi: "See location",
     isiHalaman: "On this page",
     sejarah: "History",
+    sumberSejarah: "Sources",
     semuaAnggota: (n, jenis) => `See all ${n} ${jenis.toLowerCase()}s`,
     koreksiJudul: "Spotted something wrong?",
     koreksiTeks:
@@ -354,6 +365,7 @@ const en: Teks = {
       lokasi_simpan: "Kept at",
       luas: "Area size",
       zona: "Zones",
+      tahun_dibangun: "Built",
     },
     isiKawasan: "Sites in area",
     jumlahCagarBudaya: (n) => `${n} heritage sites`,
@@ -376,6 +388,7 @@ const en: Teks = {
       "rusak-sedang": "Moderate",
       "rusak-berat": "Severe",
     },
+    bangunan: "Building condition",
     lingkungan: "Surroundings",
     keterancaman: "Threats",
     ringkasanKawasan: "Condition of heritage sites in this area",

@@ -60,23 +60,21 @@ cagar-budaya-jakarta/
 ├─ AGENTS.md, CLAUDE.md            aturan kerja untuk agen
 ├─ docs/                           dokumen ini
 ├─ data/
-│  ├─ source/                      Excel mentah dari Disbud (tidak masuk git)
+│  ├─ source/                      berkas mentah: IFC model 3D, rekap Pemutakhiran 2022 (tidak masuk git)
 │  │                               ── diisi manual ──
+│  ├─ cagar-budaya.xlsx            data utama 333 cagar budaya, satu baris per objek
+│  ├─ survey-2022.json             hasil Pemutakhiran CB 2022: deskripsi, sejarah, kondisi per slug
 │  ├─ supplements.json             deskripsi, rincian, kondisi, foto, bacaan per slug
-│  ├─ photos.json                  foto objek: folder asal, urutan, keterangan, kredit
-│  ├─ corrections.json             perbaikan hasil impor per id (mis. koordinat)
-│  ├─ manual-matches.json          pasangan sheet utama ↔ sheet perwilayah
-│  ├─ 3d-models.json               jalur model 3D (.glb) dan foto point cloud
+│  ├─ photos.json                  foto objek: folder asal, urutan, kredit
+│  ├─ 3d-models.json               jalur model 3D (.glb) dan foto point cloud per slug
 │  ├─ dki-boundary.json            batas Provinsi DKI dari OpenStreetMap
 │  ├─ home.json                    isi carousel beranda
 │  │                               ── hasil npm run import, jangan diedit ──
-│  ├─ heritage-sites.json
-│  ├─ id-map.json
-│  └─ import-report.csv
+│  └─ heritage-sites.json
 ├─ scripts/
-│  ├─ import-excel.ts              Excel → heritage-sites.json + laporan
-│  ├─ coordinates.ts               parser DMS/UTM
-│  ├─ normalize.ts                 perapian teks, slug, kunci pencocokan nama/alamat
+│  ├─ import-excel.ts              cagar-budaya.xlsx → heritage-sites.json
+│  ├─ coordinates.ts               parser koordinat desimal/DMS/UTM, cek batas DKI
+│  ├─ normalize.ts                 perapian teks, slug, nomor SK
 │  ├─ *.test.ts                    test coordinates, normalize, dan pencarian
 │  ├─ ifc-to-glb.py               IFC (ekspor Revit) → public/models/*/model.glb
 │  ├─ dki-boundary.py             unduh batas DKI dari OpenStreetMap
@@ -98,7 +96,7 @@ cagar-budaya-jakarta/
    │                               RecentSearches, ShareButtons, CountUp, Reveal, JsonLd
    ├─ lib/
    │  ├─ schema.ts                 skema zod, satu sumber tipe TypeScript
-   │  ├─ data.ts                   baca + gabung supplements.json + validasi, fungsi query
+   │  ├─ data.ts                   baca + gabung survey-2022.json dan supplements.json + validasi, fungsi query
    │  ├─ summary.ts                data ringkas untuk Jelajah dan peta
    │  ├─ search.ts                 indeks pencarian, sinonim, saran ejaan
    │  ├─ search-history.ts         riwayat pencarian di localStorage pengunjung
@@ -145,7 +143,7 @@ Peta dibatasi ke DKI Jakarta. `maxBounds` mencegah peta digeser jauh keluar prov
 ## Build dan pemasangan
 
 ```
-npm run import     # Excel → data/*.json + import-report.csv
+npm run import     # data/cagar-budaya.xlsx → data/heritage-sites.json
 npm run build     # next build → out/, lalu scripts/fix-prefetch-paths.mjs
 ```
 
@@ -153,7 +151,7 @@ npm run build     # next build → out/, lalu scripts/fix-prefetch-paths.mjs
 
 Folder `out/` diunggah ke server Disbud. Pengalihan URL lama (PRD bagian 5) dipasang lewat `server/.htaccess` atau `server/nginx.conf`, tergantung jenis server (pertanyaan terbuka #1 di PRD). Header keamanan dan cache juga diatur di sana. Content-Security-Policy membatasi semua sumber ke situs sendiri, kecuali `tiles.openfreemap.org` untuk peta. `script-src` masih butuh `'unsafe-inline'` karena skrip bawaan ekspor statis Next tidak bisa diberi nonce, dan `'wasm-unsafe-eval'` untuk dekoder meshopt. `blob:` di `connect-src` dipakai tekstur model 3D. Bila menambah layanan luar, perbarui CSP di kedua berkas. HSTS belum dipasang karena bergantung pada pengaturan HTTPS server Disbud.
 
-Pembaruan data setelah tayang: Disbud mengirim Excel baru → `npm run import` → periksa `import-report.csv` dan diff `heritage-sites.json` → `npm run build` → unggah `out/`. Rinciannya di `docs/05-maintenance-guide.md`.
+Pembaruan data setelah tayang: ubah `data/cagar-budaya.xlsx` → `npm run import` → periksa diff `heritage-sites.json` → `npm run build` → unggah `out/`. Rinciannya di `docs/05-maintenance-guide.md`.
 
 Di Cloudflare, `out/` disajikan oleh Workers Static Assets (`wrangler.jsonc`), dengan header dan pengalihan di `public/_headers` dan `public/_redirects`. `@opennextjs/cloudflare` tidak dipakai: adapter itu untuk situs yang butuh server Next, sedangkan semua halaman di sini statis. Bila menambah layanan luar atau URL lama, perbarui `public/` dan `server/` bersamaan.
 

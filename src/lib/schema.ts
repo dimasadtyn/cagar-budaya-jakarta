@@ -14,6 +14,7 @@ export const TINGKAT = ["terawat", "rusak-ringan", "rusak-sedang", "rusak-berat"
 export const RINCIAN = [
   "tipe",
   "arsitek",
+  "tahun_dibangun",
   "gaya",
   "fungsi",
   "bahan",
@@ -37,7 +38,6 @@ export const FotoSchema = z.object({
   kredit: z.string(),
   lisensi: z.string(),
   sumber_url: z.httpUrl().optional(),
-  keterangan: z.string().optional(),
 });
 
 export const BacaanSchema = z.object({
@@ -55,12 +55,15 @@ export const KondisiSchema = z.object({
   tahun: z.number().int(),
   umum: z.enum(TINGKAT).nullable().default(null),
   elemen: z.array(z.object({ nama: z.string(), tingkat: z.enum(TINGKAT) })).default([]),
+  bangunan: z.string().nullable().default(null),
   lingkungan: z.string().nullable().default(null),
   keterancaman: z.string().nullable().default(null),
 });
 
 const ISIAN_TAMBAHAN = {
   deskripsi: z.string().nullable().default(null),
+  sejarah: z.string().nullable().default(null),
+  sumber_sejarah: z.array(z.string()).default([]),
   rincian: z.partialRecord(z.enum(RINCIAN), z.string()).default({}),
   kondisi: KondisiSchema.nullable().default(null),
   batas: z

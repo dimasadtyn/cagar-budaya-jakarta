@@ -2,13 +2,13 @@
 
 Catatan pekerjaan website Cagar Budaya Jakarta, disusun untuk laporan akhir. Perkembangan foto per objek tercatat terpisah di `Progres Foto Cagar Budaya.xlsx` (folder foto asli), sheet **Riwayat**.
 
-## Ringkasan per 13 November 2026
+## Ringkasan per 1 Desember 2026
 
 | Butir                    | Status                                                 |
 | ------------------------ | ------------------------------------------------------ |
 | Cagar budaya di website  | 333 objek, masing-masing satu halaman (ID dan EN)      |
-| Objek yang sudah berfoto | 81 objek, 418 foto                                     |
-| Folder foto              | 333 folder dipetakan ke objek; 252 masih kosong        |
+| Objek yang sudah berfoto | 182 objek, 824 foto                                    |
+| Folder foto              | 333 folder dipetakan ke objek; 151 masih kosong        |
 | Model 3D                 | 5 museum                                               |
 | Pratinjau                | Cloudflare (sementara, dilepas saat serah terima)      |
 | Pemasangan akhir         | Server Apache Disbud, serah terima akhir November 2026 |
@@ -53,10 +53,53 @@ Catatan pekerjaan website Cagar Budaya Jakarta, disusun untuk laporan akhir. Per
 - Hasil: 81 objek berfoto (sebelumnya 25), 418 foto (sebelumnya 97).
 - Sheet progres mendapat sheet **Riwayat** yang mencatat tanggal, jumlah objek dan foto, serta objek yang baru tampil atau bertambah fotonya setiap kali `npm run photos` dijalankan.
 
+## 5. Tanda air dan hak cipta foto (13 November 2026)
+
+- Hak cipta seluruh foto milik Dinas Kebudayaan Provinsi DKI Jakarta.
+- Tanda air teks "© Dinas Kebudayaan Provinsi DKI Jakarta" di pojok kanan bawah setiap foto ukuran 1600 px (galeri dan sampul), sehingga ikut terbawa saat foto diunduh atau di-screenshot. Thumbnail 640 px tidak diberi tanda air. Ketiga contoh lain (logo di pojok, teks dan logo diagonal berulang) ditimbang lalu tidak dipakai karena menutupi detail bangunan.
+- `npm run photos -- "<folder>" --ulang` mengonversi ulang semua foto; dipakai sekali untuk memasang tanda air pada 418 foto.
+- Peringatan penggunaan foto: baris di footer setiap halaman ("Dilarang menggunakan foto tanpa izin tertulis") dengan tautan ke bagian baru **Hak cipta foto** di halaman Tentang, yang merujuk UU No. 28 Tahun 2014 tentang Hak Cipta dan alamat permohonan izin.
+- Di bawah setiap foto Disbud, baik di halaman detail maupun galeri layar penuh, ditambahkan tautan "Dilarang digunakan tanpa izin" ke bagian yang sama.
+- Keterangan per foto ("Tampak depan gedung" dan sejenisnya) dihapus dari `data/photos.json` dan tampilan; di bawah foto kini hanya kredit dan peringatan hak cipta.
+- Email kontak diganti menjadi `cbjak2022@gmail.com` (sebelumnya `hbimjakarta@gmail.com`), dipakai untuk koreksi data, kiriman foto, dan permohonan izin penggunaan foto. Teks di footer dan bagian Kontak halaman Tentang menyebut ketiganya.
+
+## 6. Data Pemutakhiran CB 2022 (1 Desember 2026)
+
+- Isi laporan Pemutakhiran Data Cagar Budaya 2022 Jilid 1–3 (234 entri) diambil: deskripsi, sejarah beserta sumbernya, arsitek, tahun dibangun, fungsi kini, batas-batas, dan kondisi keterawatan (tabel kondisi atap, dinding, kusen/pintu/jendela, lantai, pondasi; kondisi lingkungan; keterancaman). Keterangan gambar di sela teks dibuang.
+- Entri dicocokkan ke objek website lewat nama, nama dahulu, dan alamat (jalan dan nomor). Hasil: 209 objek website mendapat data; 18 entri tidak ada padanannya di website; 4 entri adalah duplikat di PDF. Empat pulau (Onrust, Cipir, Kelor, Bidadari) digabung ke objek gugusannya.
+- Data disimpan di `data/survey-2022.json` dan tampil di halaman detail: bagian Deskripsi, Sejarah (dengan daftar Sumber), Kondisi keterawatan, Batas-batas, serta Arsitek, Tahun dibangun, dan Fungsi kini di lembar data.
+- Nama pemilik perorangan masa kini yang tersebut di dua narasi diganti dengan keterangan umum.
+- Teks diambil dari PDF tanpa mengubah isi. Salah ketik tanda baca dirapikan (1 Desember 2026): spasi yang hilang setelah titik, titik ganda, spasi sebelum titik, dan huruf kecil di awal kalimat; 29 teks diperbaiki. Salah ketik ejaan tidak diubah. Rekap pencocokan untuk diperiksa: `data/source/Sejarah Pemutakhiran CB 2022.xlsx` (tidak masuk repo).
+
+## 7. Foto tahap 3 (1 Desember 2026)
+
+- 294 foto baru untuk 98 objek diperiksa lewat lembar kontak per objek: sampul dipilih, urutan ditentukan, dan 9 foto yang nyaris sama disisihkan (`abaikan`); 285 foto dipakai.
+- Folder Yacht Club diganti namanya oleh Disbud menjadi "310. Gelanggang Olahraga Air Bahtera Jaya (Gedung Yacht Club)"; pemetaannya ikut diperbarui. Folder lama yang kosong masih ada.
+- Beberapa folder berisi foto yang sama karena bangunannya bersebelahan: Kali Besar Timur No.1 dan No.2, No.3 (Maha Bodhi) dan No.4, serta Kali Besar Barat No.28–30. Kali Besar Barat No.47 dan No.48 juga berbagi foto deretan yang sama; masing-masing kini bersampul foto bangunannya sendiri, dan foto deretan menjadi foto kedua. Foto deretan jalan Blandongan dan Jl. KH Mas Mansyur juga dipakai di beberapa objek.
+- Hasil: 178 objek berfoto (sebelumnya 81), 703 foto (sebelumnya 418).
+
+## 8. Foto HBIM lima museum (1 Desember 2026)
+
+- Foto dari website HBIM Jakarta yang lama ditambahkan ke lima museum bermodel 3D: Bahari 19, Sejarah Jakarta 21, Seni Rupa dan Keramik 21, Tekstil 26, Wayang 13 (100 foto). Foto yang sudah ada di folder Disbud, yang nyaris sama, serta gambar header dan paralaks tidak dipakai.
+- Berkas disalin ke folder foto masing-masing dengan awalan `HBIM` dan diberi tanda air seperti foto lain. Resolusinya hanya sekitar 900 px, sesuai ukuran di website lama.
+- Museum Tekstil kini berfoto. Hasil: 179 objek berfoto, 803 foto.
+
+## 9. Foto udara kawasan (1 Desember 2026)
+
+- Folder "Kawasan CB DKI" berisi foto udara Kota Tua, Pasar Baru, Menteng, Glodok, dan Kebayoran Baru (109 foto). Yang dipakai 21 foto: Kawasan Kota Tua 6, Kompleks Jalan Pasar Baru 4, Ruas Jalan Pasar Baru 2, Kanal Ciliwung Jalan Antara dan Jalan Pasar Baru Selatan 5, Masjid Cut Mutia 4. Berkas disalin ke folder objeknya dengan awalan `Kawasan`.
+- Foto Glodok, Kebayoran Baru, dan sisa foto Menteng belum dipakai: website tidak memuat objek kawasan untuk ketiganya, dan bangunan dalam foto (deretan rumah di Kebayoran Baru, rumah tua di Menteng, "Bangunan CB1–CB5" di Glodok) belum dapat dipastikan objeknya.
+- Hasil: 182 objek berfoto, 824 foto.
+
+## 10. Excel data cagar budaya sendiri (1 Desember 2026)
+
+- Data 333 cagar budaya kini bersumber dari `data/cagar-budaya.xlsx`: satu sheet, satu baris per objek, kolom seragam (ID, Slug, Nama, Kelompok, Nama dahulu, Nama lain, Jenis, Nomor SK, Wilayah, Kecamatan, Kelurahan, Alamat, Koordinat, Kawasan, Area, Kepemilikan, Pemilik, Pengelola, Nilai penting). Dilengkapi sheet Petunjuk, sheet Pilihan, dan daftar pilihan pada kolom Jenis, Wilayah, Kepemilikan, Kawasan, dan Area.
+- Berkas dibuat dari `heritage-sites.json` hasil impor Excel Disbud, sehingga tidak memuat kolom narahubung dan boleh masuk repo. Excel Disbud di `data/source/` tidak dipakai lagi dan boleh dihapus.
+- `npm run import` ditulis ulang untuk format baru: isian salah dilaporkan per nomor baris dan impor berhenti tanpa mengubah data; objek baru cukup diisi tanpa ID dan Slug, keduanya dibuat otomatis lalu ditulis kembali ke Excel. Hasil impor dari Excel baru sama persis dengan data sebelumnya.
+- `id-map.json`, `manual-matches.json`, `corrections.json`, dan `import-report.csv` dihapus karena hanya diperlukan untuk Excel Disbud. Fungsi pemecah nama dan pencocok alamat di `scripts/normalize.ts` ikut dihapus beserta tesnya. Kunci `3d-models.json` diganti menjadi slug.
+- Panduan pengelolaan, skema data, Modul (bagian 4.3–4.5 dan Bab V), dan Laporan Akhir (bagian 5.1–5.2, rekomendasi, berkas serah terima) disesuaikan.
+
 ## Yang masih menunggu Disbud
 
-- Izin dan lisensi foto (saat ini tertulis "Hak cipta dilindungi").
-- Email resmi Disbud untuk menggantikan `hbimjakarta@gmail.com`.
 - Domain akhir dan cara mengunggah ke server.
 - Koordinat Stasiun Manggarai.
-- Foto untuk 252 objek yang foldernya masih kosong.
+- Foto untuk 151 objek yang foldernya masih kosong.

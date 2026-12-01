@@ -30,6 +30,7 @@ export default function ConditionReport({ cb, anggota, b }: { cb: CagarBudaya; a
     ([, n]) => n > 0,
   );
   const catatan = [
+    [t.bangunan, k?.bangunan, false],
     [t.lingkungan, k?.lingkungan, false],
     [t.keterancaman, k?.keterancaman, true],
   ] as const;

@@ -12,7 +12,7 @@ export const DaftarFotoSchema = z.object({
       folder: z.string().min(1),
       kredit: z.string().min(1).optional(),
       lisensi: z.string().min(1).optional(),
-      foto: z.array(z.object({ asal: z.string().min(1), keterangan: z.string().min(1).optional() })),
+      foto: z.array(z.object({ asal: z.string().min(1) })),
       abaikan: z.array(z.string()).default([]),
     }),
   ),

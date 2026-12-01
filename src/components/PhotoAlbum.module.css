@@ -217,6 +217,13 @@
   color: var(--teks-redup-di-gelap);
 }
 
+.ketentuan {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .deret {
   grid-area: deret;
   justify-self: center;
