@@ -30,6 +30,7 @@ Thumbs.db
 # Catatan editor lokal
 /AGENTS.md
 /CLAUDE.md
+/.claude/
 
 # Laporan kelengkapan data (npm run report)
 /data/completeness-report.xlsx
