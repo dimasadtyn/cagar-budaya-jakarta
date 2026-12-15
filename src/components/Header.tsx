@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { padanan, RUTE, type Bahasa } from "@/lib/labels";
 import { TEKS } from "@/lib/messages";
+import { aset } from "@/lib/site";
 import css from "./Header.module.css";
 
 function Nav({ b, className, sekarang }: { b: Bahasa; className: string; sekarang: string }) {
@@ -43,7 +44,7 @@ function UrlNav({ b, className, path }: { b: Bahasa; className: string; path: st
 }
 
 function LanguageSwitch({ b, pathname }: { b: Bahasa; pathname: string }) {
-  const lain = padanan(pathname);
+  const lain = aset(padanan(pathname));
   const ke = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.currentTarget.href = lain + location.search + location.hash;
   };
@@ -76,7 +77,12 @@ export default function Header({ b }: { b: Bahasa }) {
     <header className={css.header}>
       <div className={`wadah ${css.isi}`}>
         <Link href={RUTE.beranda[b]} className={css.merek}>
-          <img src="/logo-pemprov-disbud.png" alt="Pemprov DKI Jakarta · Dinas Kebudayaan" width={95} height={40} />
+          <img
+            src={aset("/logo-pemprov-disbud.png")}
+            alt="Pemprov DKI Jakarta · Dinas Kebudayaan"
+            width={95}
+            height={40}
+          />
           <span>Cagar Budaya Jakarta</span>
         </Link>
         <nav aria-label={TEKS[b].navUtama} className={css.nav}>

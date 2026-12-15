@@ -60,25 +60,6 @@ export const KondisiSchema = z.object({
   keterancaman: z.string().nullable().default(null),
 });
 
-const ISIAN_TAMBAHAN = {
-  deskripsi: z.string().nullable().default(null),
-  sejarah: z.string().nullable().default(null),
-  sumber_sejarah: z.array(z.string()).default([]),
-  rincian: z.partialRecord(z.enum(RINCIAN), z.string()).default({}),
-  kondisi: KondisiSchema.nullable().default(null),
-  batas: z
-    .object({ utara: z.string(), timur: z.string(), selatan: z.string(), barat: z.string() })
-    .partial()
-    .nullable()
-    .default(null),
-  akses: z.string().nullable().default(null),
-  lembar_pdf: z.object({ berkas: z.string(), ukuran_kb: z.number() }).nullable().default(null),
-  bacaan_terkait: z.array(BacaanSchema).default([]),
-  foto: z.array(FotoSchema).default([]),
-};
-
-export const TambahanSchema = z.record(slug, z.object(ISIAN_TAMBAHAN).partial().strict());
-
 export const CagarBudayaSchema = z
   .object({
     id: z.string().regex(/^cb-\d{4}$/),
@@ -103,7 +84,20 @@ export const CagarBudayaSchema = z
     pengelola: z.string().nullable(),
     nilai_penting: z.string().nullable(),
     model_3d: Model3DSchema.nullable(),
-    ...ISIAN_TAMBAHAN,
+    deskripsi: z.string().nullable().default(null),
+    sejarah: z.string().nullable().default(null),
+    sumber_sejarah: z.array(z.string()).default([]),
+    rincian: z.partialRecord(z.enum(RINCIAN), z.string()).default({}),
+    kondisi: KondisiSchema.nullable().default(null),
+    batas: z
+      .object({ utara: z.string(), timur: z.string(), selatan: z.string(), barat: z.string() })
+      .partial()
+      .nullable()
+      .default(null),
+    akses: z.string().nullable().default(null),
+    lembar_pdf: z.object({ berkas: z.string(), ukuran_kb: z.number() }).nullable().default(null),
+    bacaan_terkait: z.array(BacaanSchema).default([]),
+    foto: z.array(FotoSchema).default([]),
   })
   .refine((cb) => cb.kepemilikan_detail !== "perorangan" || (cb.pemilik === null && cb.pengelola === null), {
     message: "Nama pemilik/pengelola perorangan tidak boleh disimpan",

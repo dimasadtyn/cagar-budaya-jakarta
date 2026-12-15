@@ -1,4 +1,10 @@
-export const URL_SITUS = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://hbim.jakarta.go.id").replace(/\/$/, "");
+const alamat = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://dinaskebudayaan.jakarta.go.id");
+
+export const BASE_PATH = alamat.pathname.replace(/\/$/, "");
+export const ASAL_SITUS = alamat.origin;
+export const URL_SITUS = ASAL_SITUS + BASE_PATH;
+
+export const aset = (jalur: string) => BASE_PATH + jalur;
 
 export const NAMA_SITUS = "Cagar Budaya Jakarta";
 

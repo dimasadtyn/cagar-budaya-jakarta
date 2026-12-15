@@ -8,7 +8,7 @@
     "prebuild": "node scripts/copy-browser-assets.mjs",
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "node scripts/fix-prefetch-paths.mjs",
+    "postbuild": "node scripts/fix-prefetch-paths.mjs && node scripts/write-htaccess.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "import": "tsx scripts/import-excel.ts",
@@ -17,7 +17,8 @@
     "test": "tsx --test scripts/*.test.ts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "report": "tsx scripts/completeness-report.ts"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",

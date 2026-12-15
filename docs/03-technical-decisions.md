@@ -1,6 +1,6 @@
 # Keputusan teknis
 
-Versi 0.1 · 30 Oktober 2026
+Versi 0.2 · 1 Desember 2026
 
 ## Ringkasan
 
@@ -11,14 +11,14 @@ Versi 0.1 · 30 Oktober 2026
 | Huruf         | `next/font/google`: Inter                                                                         | Berkas huruf diunduh saat build dan disajikan dari server sendiri. Lisensi OFL                                                                |
 | Baca Excel    | `exceljs` (di skrip impor saja, bukan di website)                                                 | Masih dirawat. Paket `xlsx` di npm sudah lama tidak diperbarui                                                                                |
 | Validasi data | `zod`                                                                                             | Build gagal bila data rusak, sebelum sampai ke pengunjung                                                                                     |
-| Konversi UTM  | `proj4` (skrip impor saja)                                                                        | 16 koordinat memakai UTM zona 48S                                                                                                             |
+| Konversi UTM  | `proj4` (skrip impor saja)                                                                        | Excel Disbud memuat 16 koordinat UTM zona 48S; parsernya tetap dipakai                                                                        |
 | Pencarian     | MiniSearch di browser, indeks dibangun dari `src/lib/search.ts`                                   | 333 objek cukup diindeks di browser; tahan salah ketik, pencarian awalan kata, peringkat relevansi, dan sinonim ID/EN tanpa server pencarian  |
 | Peta          | `maplibre-gl` + tile vektor berbasis OpenStreetMap                                                | Lihat "Peta" di bawah                                                                                                                         |
 | Carousel      | komponen sendiri (CSS scroll-snap + sedikit JS)                                                   | Kebutuhannya spesifik (blur kiri, jeda, reduced motion); pustaka carousel tidak sepadan bebannya                                              |
 | Foto          | `npm run photos` (`sharp`): WebP 1600 px dan 640 px tanpa metadata, dicatat di `data/photos.json` | Optimasi gambar bawaan `next/image` tidak berjalan di static export. Foto asli (±1 GB) tetap di luar repo                                     |
 | Model 3D      | `@google/model-viewer` + `.glb` di `public/models/`                                               | Lihat "Model 3D" di bawah                                                                                                                     |
 
-Sebelum menulis kode, baca panduan di `node_modules/next/dist/docs/` untuk versi yang terpasang (lihat `AGENTS.md`).
+Next.js 16 berbeda cukup jauh dari versi sebelumnya. Rujukan API dan konvensinya ada di `node_modules/next/dist/docs/` sesuai versi yang terpasang.
 
 ## Model 3D
 
@@ -57,14 +57,11 @@ const nextConfig: NextConfig = {
 
 ```
 cagar-budaya-jakarta/
-├─ AGENTS.md, CLAUDE.md            aturan kerja untuk agen
 ├─ docs/                           dokumen ini
 ├─ data/
 │  ├─ source/                      berkas mentah: IFC model 3D, rekap Pemutakhiran 2022 (tidak masuk git)
 │  │                               ── diisi manual ──
-│  ├─ cagar-budaya.xlsx            data utama 333 cagar budaya, satu baris per objek
-│  ├─ survey-2022.json             hasil Pemutakhiran CB 2022: deskripsi, sejarah, kondisi per slug
-│  ├─ supplements.json             deskripsi, rincian, kondisi, foto, bacaan per slug
+│  ├─ cagar-budaya.xlsx            bank data 333 cagar budaya, satu baris per objek
 │  ├─ photos.json                  foto objek: folder asal, urutan, kredit
 │  ├─ 3d-models.json               jalur model 3D (.glb) dan foto point cloud per slug
 │  ├─ dki-boundary.json            batas Provinsi DKI dari OpenStreetMap
@@ -79,9 +76,10 @@ cagar-budaya-jakarta/
 │  ├─ ifc-to-glb.py               IFC (ekspor Revit) → public/models/*/model.glb
 │  ├─ dki-boundary.py             unduh batas DKI dari OpenStreetMap
 │  ├─ copy-browser-assets.mjs     worker MapLibre dan decoder meshopt → public/ sebelum dev/build
-│  └─ fix-prefetch-paths.mjs       pascabuild: salin berkas prefetch ke nama yang diminta browser
-├─ server/                         pengalihan URL lama, header keamanan, cache untuk Apache/nginx
-├─ wrangler.jsonc                  konfigurasi Cloudflare (padanan server/ ada di public/_headers, public/_redirects)
+│  ├─ fix-prefetch-paths.mjs       pascabuild: salin berkas prefetch ke nama yang diminta browser
+│  └─ write-htaccess.mjs           pascabuild: server/.htaccess → out/.htaccess dengan awalan subfolder
+├─ server/                         header keamanan dan cache untuk Apache/nginx
+├─ wrangler.jsonc                  konfigurasi Cloudflare (padanan server/ ada di public/_headers)
 ├─ public/                         photos/, models/ (model 3D, point cloud), logo
 └─ src/
    ├─ app/                         hanya rute; nama foldernya = URL, jadi tetap bahasa Indonesia
@@ -96,14 +94,14 @@ cagar-budaya-jakarta/
    │                               RecentSearches, ShareButtons, CountUp, Reveal, JsonLd
    ├─ lib/
    │  ├─ schema.ts                 skema zod, satu sumber tipe TypeScript
-   │  ├─ data.ts                   baca + gabung survey-2022.json dan supplements.json + validasi, fungsi query
+   │  ├─ data.ts                   baca + gabung foto + validasi, fungsi query
    │  ├─ summary.ts                data ringkas untuk Jelajah dan peta
    │  ├─ search.ts                 indeks pencarian, sinonim, saran ejaan
    │  ├─ search-history.ts         riwayat pencarian di localStorage pengunjung
    │  ├─ labels.ts                 label jenis/wilayah/kepemilikan, rute, nama kawasan
    │  ├─ messages.ts               teks antarmuka ID/EN
    │  ├─ geo.ts                    jarak dan format koordinat
-   │  └─ site.ts                   URL situs dan penerbit
+   │  └─ site.ts                   URL situs, awalan subfolder, penerbit
    └─ styles/                      tokens.css, global.css
 ```
 
@@ -149,16 +147,17 @@ npm run build     # next build → out/, lalu scripts/fix-prefetch-paths.mjs
 
 `scripts/fix-prefetch-paths.mjs` menyalin data prefetch Next dari `__next.a/b/__PAGE__.txt` ke `__next.a.b.__PAGE__.txt`, nama yang diminta browser. Tanpa itu setiap tautan memicu 404 dan perpindahan halaman jadi lebih lambat.
 
-Folder `out/` diunggah ke server Disbud. Pengalihan URL lama (PRD bagian 5) dipasang lewat `server/.htaccess` atau `server/nginx.conf`, tergantung jenis server (pertanyaan terbuka #1 di PRD). Header keamanan dan cache juga diatur di sana. Content-Security-Policy membatasi semua sumber ke situs sendiri, kecuali `tiles.openfreemap.org` untuk peta. `script-src` masih butuh `'unsafe-inline'` karena skrip bawaan ekspor statis Next tidak bisa diberi nonce, dan `'wasm-unsafe-eval'` untuk dekoder meshopt. `blob:` di `connect-src` dipakai tekstur model 3D. Bila menambah layanan luar, perbarui CSP di kedua berkas. HSTS belum dipasang karena bergantung pada pengaturan HTTPS server Disbud.
+Folder `out/` diunggah ke server Disbud. Header keamanan, cache, dan halaman 404 diatur lewat `server/.htaccess` (Apache) atau `server/nginx.conf`. Website HBIM lama tidak perlu dialihkan (PRD bagian 5).
+
+Website bisa dipasang di akar domain atau di subfolder (mis. `/cagar-budaya`). Subfolder dibaca dari jalur `NEXT_PUBLIC_SITE_URL` dan dipakai sebagai `basePath` di `next.config.ts`. `next/link` menambahkan awalannya sendiri; jalur berkas di `public/` (foto, model 3D, logo, worker peta, dekoder meshopt) diberi awalan lewat `aset()` di `src/lib/site.ts`, sebagian besar sekaligus di `src/lib/data.ts`. `scripts/write-htaccess.mjs` menyalin `server/.htaccess` ke `out/` saat build dan menambahkan awalan yang sama pada halaman 404 dan aturan cache. Content-Security-Policy membatasi semua sumber ke situs sendiri, kecuali `tiles.openfreemap.org` untuk peta. `script-src` masih butuh `'unsafe-inline'` karena skrip bawaan ekspor statis Next tidak bisa diberi nonce, dan `'wasm-unsafe-eval'` untuk dekoder meshopt. `blob:` di `connect-src` dipakai tekstur model 3D. Bila menambah layanan luar, perbarui CSP di kedua berkas. HSTS belum dipasang karena bergantung pada pengaturan HTTPS server Disbud.
 
 Pembaruan data setelah tayang: ubah `data/cagar-budaya.xlsx` → `npm run import` → periksa diff `heritage-sites.json` → `npm run build` → unggah `out/`. Rinciannya di `docs/05-maintenance-guide.md`.
 
-Di Cloudflare, `out/` disajikan oleh Workers Static Assets (`wrangler.jsonc`), dengan header dan pengalihan di `public/_headers` dan `public/_redirects`. `@opennextjs/cloudflare` tidak dipakai: adapter itu untuk situs yang butuh server Next, sedangkan semua halaman di sini statis. Bila menambah layanan luar atau URL lama, perbarui `public/` dan `server/` bersamaan.
+Di Cloudflare, `out/` disajikan oleh Workers Static Assets (`wrangler.jsonc`), dengan header di `public/_headers`. `@opennextjs/cloudflare` tidak dipakai: adapter itu untuk situs yang butuh server Next, sedangkan semua halaman di sini statis. Bila menambah layanan luar, perbarui `public/_headers` dan `server/` bersamaan.
 
 ## Yang dipakai ulang dari `../hbim-jakarta-next`
 
 - Gambar point cloud tiga museum → `public/models/`
-- Daftar URL lama di `src/i18n/routing.ts` → bahan aturan pengalihan
 - Logika SEO/JSON-LD di `src/lib/seo/` sebagai rujukan
 
 Tidak dipakai ulang: `next-intl`, `proxy.ts`, `redirects()`/`headers()` di config, dan optimasi `next/image`; semuanya bergantung pada server Node.

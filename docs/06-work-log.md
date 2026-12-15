@@ -67,7 +67,7 @@ Catatan pekerjaan website Cagar Budaya Jakarta, disusun untuk laporan akhir. Per
 
 - Isi laporan Pemutakhiran Data Cagar Budaya 2022 Jilid 1–3 (234 entri) diambil: deskripsi, sejarah beserta sumbernya, arsitek, tahun dibangun, fungsi kini, batas-batas, dan kondisi keterawatan (tabel kondisi atap, dinding, kusen/pintu/jendela, lantai, pondasi; kondisi lingkungan; keterancaman). Keterangan gambar di sela teks dibuang.
 - Entri dicocokkan ke objek website lewat nama, nama dahulu, dan alamat (jalan dan nomor). Hasil: 209 objek website mendapat data; 18 entri tidak ada padanannya di website; 4 entri adalah duplikat di PDF. Empat pulau (Onrust, Cipir, Kelor, Bidadari) digabung ke objek gugusannya.
-- Data disimpan di `data/survey-2022.json` dan tampil di halaman detail: bagian Deskripsi, Sejarah (dengan daftar Sumber), Kondisi keterawatan, Batas-batas, serta Arsitek, Tahun dibangun, dan Fungsi kini di lembar data.
+- Data disimpan di `data/survey-2022.json` (sejak 1 Desember 2026 pindah ke Excel, lihat bagian 10) dan tampil di halaman detail: bagian Deskripsi, Sejarah (dengan daftar Sumber), Kondisi keterawatan, Batas-batas, serta Arsitek, Tahun dibangun, dan Fungsi kini di lembar data.
 - Nama pemilik perorangan masa kini yang tersebut di dua narasi diganti dengan keterangan umum.
 - Teks diambil dari PDF tanpa mengubah isi. Salah ketik tanda baca dirapikan (1 Desember 2026): spasi yang hilang setelah titik, titik ganda, spasi sebelum titik, dan huruf kecil di awal kalimat; 29 teks diperbaiki. Salah ketik ejaan tidak diubah. Rekap pencocokan untuk diperiksa: `data/source/Sejarah Pemutakhiran CB 2022.xlsx` (tidak masuk repo).
 
@@ -92,11 +92,34 @@ Catatan pekerjaan website Cagar Budaya Jakarta, disusun untuk laporan akhir. Per
 
 ## 10. Excel data cagar budaya sendiri (1 Desember 2026)
 
-- Data 333 cagar budaya kini bersumber dari `data/cagar-budaya.xlsx`: satu sheet, satu baris per objek, kolom seragam (ID, Slug, Nama, Kelompok, Nama dahulu, Nama lain, Jenis, Nomor SK, Wilayah, Kecamatan, Kelurahan, Alamat, Koordinat, Kawasan, Area, Kepemilikan, Pemilik, Pengelola, Nilai penting). Dilengkapi sheet Petunjuk, sheet Pilihan, dan daftar pilihan pada kolom Jenis, Wilayah, Kepemilikan, Kawasan, dan Area.
-- Berkas dibuat dari `heritage-sites.json` hasil impor Excel Disbud, sehingga tidak memuat kolom narahubung dan boleh masuk repo. Excel Disbud di `data/source/` tidak dipakai lagi dan boleh dihapus.
-- `npm run import` ditulis ulang untuk format baru: isian salah dilaporkan per nomor baris dan impor berhenti tanpa mengubah data; objek baru cukup diisi tanpa ID dan Slug, keduanya dibuat otomatis lalu ditulis kembali ke Excel. Hasil impor dari Excel baru sama persis dengan data sebelumnya.
-- `id-map.json`, `manual-matches.json`, `corrections.json`, dan `import-report.csv` dihapus karena hanya diperlukan untuk Excel Disbud. Fungsi pemecah nama dan pencocok alamat di `scripts/normalize.ts` ikut dihapus beserta tesnya. Kunci `3d-models.json` diganti menjadi slug.
-- Panduan pengelolaan, skema data, Modul (bagian 4.3–4.5 dan Bab V), dan Laporan Akhir (bagian 5.1–5.2, rekomendasi, berkas serah terima) disesuaikan.
+- Excel Disbud diganti `data/cagar-budaya.xlsx`, yang menjadi bank data website: satu baris per objek, 49 kolom yang dikelompokkan dengan warna (identitas, lokasi, kepemilikan, rincian, narasi, kondisi), ditambah sheet Bacaan Terkait, Pilihan, dan Petunjuk. Kolom berdaftar pilihan diberi validasi.
+- Berkas disusun dari data website yang sudah tayang, jadi tidak memuat kolom narahubung dan boleh masuk repo. Excel Disbud di `data/source/` tidak dipakai lagi dan boleh dihapus.
+- `npm run import` ditulis ulang untuk format baru. Isian yang salah dilaporkan per nomor baris dan impor berhenti tanpa mengubah data. Objek baru cukup diisi tanpa ID dan Slug; keduanya dibuat otomatis lalu ditulis kembali ke Excel. Hasil impor dari Excel baru sama persis dengan data sebelumnya.
+- Berkas yang tidak diperlukan lagi dihapus: `survey-2022.json` dan `supplements.json` (isinya kini di Excel), serta `id-map.json`, `manual-matches.json`, `corrections.json`, dan `import-report.csv` (hanya untuk Excel Disbud). Fungsi pemecah nama dan pencocok alamat di `scripts/normalize.ts` ikut dihapus beserta tesnya. Kunci `3d-models.json` diganti menjadi slug.
+- Yang tetap berupa JSON hanya daftar foto (`photos.json`), model 3D, dan carousel beranda, karena terkait langsung dengan berkas foto dan model.
+- Panduan pengelolaan, skema data, Modul (bagian 4.3–4.5 dan Bab V), dan Laporan Akhir (bagian 5.1–5.2, 5.12, rekomendasi, berkas serah terima) disesuaikan.
+
+## 11. Pemasangan di subfolder (1 Desember 2026)
+
+- Website kini bisa dipasang di subfolder domain Disbud, misalnya `dinaskebudayaan.jakarta.go.id/cagar-budaya`. Subfoldernya dibaca dari `NEXT_PUBLIC_SITE_URL`, jadi cukup satu pengaturan di `.env.local`; tanpa subfolder, website tetap berjalan di akar domain seperti sebelumnya.
+- Tautan, foto, model 3D, logo, peta, tombol ganti bahasa, tautan kanonik, dan gambar pratinjau media sosial ikut diberi awalan subfolder.
+- `.htaccess` kini ditulis otomatis ke `out/` saat build, lengkap dengan awalan subfolder pada halaman 404 dan aturan cache.
+- Pengalihan URL website HBIM lama dihapus dari `.htaccess`, `nginx.conf`, dan Cloudflare (`public/_redirects`). Website itu dulu dipasang di domain tersendiri yang sudah tidak aktif dan tidak pernah tayang di website Dinas, jadi tidak ada alamat lama yang perlu dialihkan.
+- Diuji dengan server lokal di `/cagar-budaya/`: halaman detail, model 3D, peta, Jelajah, dan perpindahan halaman berjalan tanpa permintaan yang gagal.
+
+## 12. Laporan kelengkapan data dan audit keamanan (4 Desember 2026)
+
+- `npm run report` menghasilkan Excel kelengkapan data per objek, per wilayah, dan per SK. Per 4 Desember: 133 objek belum berkoordinat, 151 belum berfoto, 124 belum punya sejarah dan deskripsi, 16 belum punya nilai penting, dan 1 SK belum terbaca lengkap. Baru 92 dari 333 objek yang datanya lengkap.
+- Audit keamanan menyeluruh, hasilnya di [07-security-audit.md](07-security-audit.md). Tidak ditemukan rahasia atau data pribadi di kode, riwayat git, maupun hasil _build_.
+- `nginx.conf` kini menolak permintaan `.htaccess` dan `_headers`. Metadata Photoshop pada logo dihapus.
+- `npm audit fix` menutup kerentanan kritis dan tinggi pada alat pengembangan. Sisa 6 kerentanan sedang menunggu rilis baru `exceljs` dan `@gltf-transform/cli`.
+- Bersih-bersih: dua fungsi yang tidak lagi dipakai dihapus dari `src/lib`, begitu pula hasil sementara konversi model 3D dan berkas FBX di `data/source/models/` yang tidak dipakai skrip mana pun.
+
+## 13. Uji pemasangan di Ubuntu dan Apache (12 Desember 2026)
+
+- Hasil _build_ dipasang di Ubuntu 24.04 dengan Apache 2.4.58 (WSL), sebagai simulasi server Disbud, berdampingan dengan website lain. Diuji di akar domain dan di subfolder `/cagar-budaya/`.
+- Di kedua pemasangan, 1.761 alamat halaman dan aset diperiksa dan semuanya terbuka (200).
+- `.htaccess` membutuhkan `AllowOverride All`, yang tidak aktif secara bawaan di Ubuntu. Petunjuknya ditambahkan ke panduan pemasangan.
 
 ## Yang masih menunggu Disbud
 

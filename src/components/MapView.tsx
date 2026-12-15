@@ -5,6 +5,7 @@ import type { Feature, FeatureCollection } from "geojson";
 import type { GeoJSONSource, Map as PetaMaplibre, StyleSpecification } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import type { Bahasa } from "@/lib/labels";
+import { aset } from "@/lib/site";
 import batasDki from "../../data/dki-boundary.json";
 import { TEKS } from "@/lib/messages";
 import css from "./MapView.module.css";
@@ -130,7 +131,7 @@ export default function MapView({ titik, label, pusat, zoom = 16, kelompok = fal
     const t = TEKS[b].peta;
     import("maplibre-gl").then(({ Map, NavigationControl, Popup, setWorkerUrl }) => {
       if (batal || !wadah.current) return;
-      setWorkerUrl("/maplibre-gl-worker.js");
+      setWorkerUrl(aset("/maplibre-gl-worker.js"));
       const p = new Map({
         container: wadah.current,
         center: JAKARTA,

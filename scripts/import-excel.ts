@@ -1,38 +1,77 @@
 import ExcelJS from "exceljs";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { LABEL, LABEL_AREA } from "../src/lib/labels";
-import { DataSchema, type CagarBudaya, type CagarBudayaMasukan, type Jenis, type Wilayah } from "../src/lib/schema";
+import {
+  DataSchema,
+  TINGKAT,
+  type CagarBudaya,
+  type CagarBudayaMasukan,
+  type Jenis,
+  type Rincian,
+  type Tingkat,
+  type Wilayah,
+} from "../src/lib/schema";
 import { dalamBatasDki, dalamWilayah, parseKoordinat } from "./coordinates";
-import { kunci, parseSK, rapikan, rapikanBaris, slugify } from "./normalize";
+import { kunci, parseSK, rapikan, slugify } from "./normalize";
 
 const AKAR = path.resolve(import.meta.dirname, "..");
 const DATA = path.join(AKAR, "data");
 const BERKAS = path.resolve(process.argv[2] ?? path.join(DATA, "cagar-budaya.xlsx"));
 const SHEET = "Cagar Budaya";
+const SHEET_BACAAN = "Bacaan Terkait";
 
-const KOLOM = {
-  id: "ID",
-  slug: "Slug",
-  nama: "Nama",
-  kelompok: "Kelompok",
-  namaDahulu: "Nama dahulu",
-  namaLain: "Nama lain",
-  jenis: "Jenis",
-  nomorSk: "Nomor SK",
-  wilayah: "Wilayah",
-  kecamatan: "Kecamatan",
-  kelurahan: "Kelurahan",
-  alamat: "Alamat",
-  koordinat: "Koordinat",
-  kawasan: "Kawasan",
-  area: "Area",
-  kepemilikan: "Kepemilikan",
-  pemilik: "Pemilik",
-  pengelola: "Pengelola",
-  nilaiPenting: "Nilai penting",
-} as const;
-type Kolom = keyof typeof KOLOM;
+const ELEMEN = ["Atap", "Dinding", "Kusen, Pintu, dan Jendela", "Lantai", "Pondasi"];
+const RINCIAN: Record<Rincian, string> = {
+  tipe: "Tipe",
+  arsitek: "Arsitek",
+  tahun_dibangun: "Tahun dibangun",
+  gaya: "Gaya",
+  fungsi: "Fungsi kini",
+  bahan: "Bahan",
+  ukuran: "Ukuran",
+  pembuat: "Pembuat",
+  lokasi_simpan: "Lokasi simpan",
+  luas: "Luas",
+  zona: "Zona",
+};
+const BATAS = ["utara", "timur", "selatan", "barat"] as const;
+
+const KOLOM = [
+  "ID",
+  "Slug",
+  "Nama",
+  "Kelompok",
+  "Nama dahulu",
+  "Nama lain",
+  "Jenis",
+  "Nomor SK",
+  "Wilayah",
+  "Kecamatan",
+  "Kelurahan",
+  "Alamat",
+  "Koordinat",
+  "Kawasan",
+  "Area",
+  ...BATAS.map((b) => `Batas ${b}`),
+  "Akses",
+  "Kepemilikan",
+  "Pemilik",
+  "Pengelola",
+  ...Object.values(RINCIAN),
+  "Nilai penting",
+  "Deskripsi",
+  "Sejarah",
+  "Sumber sejarah",
+  "Tahun pendataan kondisi",
+  "Kondisi umum",
+  ...ELEMEN.map((e) => `Kondisi ${e.toLowerCase()}`),
+  "Catatan kondisi bangunan",
+  "Kondisi lingkungan",
+  "Keterancaman",
+  "Lembar PDF",
+];
+const KOLOM_BACAAN = ["ID", "Judul", "URL", "Keterangan"];
 
 const KEPEMILIKAN: Record<string, Pick<CagarBudaya, "kepemilikan" | "kepemilikan_detail">> = {
   pemerintah: { kepemilikan: "pemerintah", kepemilikan_detail: null },
@@ -66,6 +105,32 @@ function teksSel(v: ExcelJS.CellValue): string {
 }
 
 const daftar = (s: string) => s.split(";").map(rapikan).filter(Boolean);
+const baris = (s: string) =>
+  s
+    .split(/\r?\n/)
+    .map((b) => b.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+const paragraf = (s: string) => baris(s).join("\n") || null;
+
+function bacaSheet(wb: ExcelJS.Workbook, nama: string, kolom: string[]) {
+  const ws = wb.getWorksheet(nama);
+  if (!ws) throw new Error(`Sheet "${nama}" tidak ditemukan`);
+  const posisi = new Map<string, number>();
+  ws.getRow(1).eachCell((sel, col) => {
+    const judul = kolom.find((k) => k.toLowerCase() === rapikan(teksSel(sel.value)).toLowerCase());
+    if (judul) posisi.set(judul, col);
+  });
+  const hilang = kolom.filter((k) => !posisi.has(k));
+  if (hilang.length) throw new Error(`Sheet "${nama}": kolom tidak ditemukan: ${hilang.join(", ")}`);
+
+  const hasil: { r: number; isi: Record<string, string> }[] = [];
+  ws.eachRow((row, r) => {
+    if (r === 1) return;
+    const isi = Object.fromEntries(kolom.map((k) => [k, teksSel(row.getCell(posisi.get(k)!).value)]));
+    if (Object.values(isi).some((v) => rapikan(v))) hasil.push({ r, isi });
+  });
+  return { ws, posisi, baris: hasil };
+}
 
 function koordinat(teks: string, wilayah: Wilayah[], label: string): CagarBudaya["koordinat"] {
   if (!rapikan(teks)) return null;
@@ -79,117 +144,169 @@ function koordinat(teks: string, wilayah: Wilayah[], label: string): CagarBudaya
   return k;
 }
 
+function tingkat(teks: string, label: string, kolom: string): Tingkat | null {
+  if (!rapikan(teks)) return null;
+  const t = slugify(teks) as Tingkat;
+  if (TINGKAT.includes(t)) return t;
+  galat.push(`${label}: ${kolom} "${teks}" tidak dikenal`);
+  return null;
+}
+
+function kondisi(isi: Record<string, string>, label: string): CagarBudaya["kondisi"] {
+  const kolom = KOLOM.slice(KOLOM.indexOf("Tahun pendataan kondisi"), KOLOM.indexOf("Lembar PDF"));
+  if (!kolom.some((k) => rapikan(isi[k]))) return null;
+  const tahun = Number(rapikan(isi["Tahun pendataan kondisi"]));
+  if (!Number.isInteger(tahun) || tahun < 1900) galat.push(`${label}: Tahun pendataan kondisi wajib diisi`);
+  return {
+    tahun,
+    umum: tingkat(isi["Kondisi umum"], label, "Kondisi umum"),
+    elemen: ELEMEN.flatMap((nama) => {
+      const k = `Kondisi ${nama.toLowerCase()}`;
+      const t = tingkat(isi[k], label, k);
+      return t ? [{ nama, tingkat: t }] : [];
+    }),
+    bangunan: paragraf(isi["Catatan kondisi bangunan"]),
+    lingkungan: paragraf(isi["Kondisi lingkungan"]),
+    keterancaman: paragraf(isi["Keterancaman"]),
+  };
+}
+
+function lembarPdf(teks: string, label: string): CagarBudaya["lembar_pdf"] {
+  const berkas = rapikan(teks);
+  if (!berkas) return null;
+  const lokal = path.join(AKAR, "public", berkas);
+  if (!berkas.startsWith("/") || !existsSync(lokal)) {
+    galat.push(`${label}: lembar PDF "${berkas}" tidak ada di folder public`);
+    return null;
+  }
+  return { berkas, ukuran_kb: Math.round(statSync(lokal).size / 1024) };
+}
+
 async function main() {
   if (!existsSync(BERKAS)) throw new Error(`Berkas ${BERKAS} tidak ditemukan`);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(BERKAS);
-  const ws = wb.getWorksheet(SHEET);
-  if (!ws) throw new Error(`Sheet "${SHEET}" tidak ditemukan`);
+  const { ws, posisi, baris: objek } = bacaSheet(wb, SHEET, KOLOM);
+  const { baris: bacaan } = bacaSheet(wb, SHEET_BACAAN, KOLOM_BACAAN);
 
-  const posisi = {} as Record<Kolom, number>;
-  ws.getRow(1).eachCell((sel, col) => {
-    const judul = rapikan(teksSel(sel.value)).toLowerCase();
-    for (const [k, v] of Object.entries(KOLOM)) if (judul === v.toLowerCase()) posisi[k as Kolom] = col;
-  });
-  const tanpaKolom = Object.entries(KOLOM).filter(([k]) => !posisi[k as Kolom]);
-  if (tanpaKolom.length) throw new Error(`Kolom tidak ditemukan: ${tanpaKolom.map(([, v]) => v).join(", ")}`);
-
-  const baris: { r: number; isi: Record<Kolom, string> }[] = [];
-  ws.eachRow((row, r) => {
-    if (r === 1) return;
-    const isi = {} as Record<Kolom, string>;
-    for (const k of Object.keys(KOLOM) as Kolom[]) isi[k] = teksSel(row.getCell(posisi[k]).value);
-    if (Object.values(isi).some((v) => rapikan(v))) baris.push({ r, isi });
-  });
-
-  const idTerpakai = new Set(baris.map((b) => rapikan(b.isi.id)).filter(Boolean));
-  const slugTerpakai = new Set(baris.map((b) => rapikan(b.isi.slug)).filter(Boolean));
+  const idTerpakai = new Set(objek.map((b) => rapikan(b.isi.ID)).filter(Boolean));
+  const slugTerpakai = new Set(objek.map((b) => rapikan(b.isi.Slug)).filter(Boolean));
   let nomorBerikut = Math.max(0, ...[...idTerpakai].map((id) => Number(id.slice(3)) || 0)) + 1;
   const baru: string[] = [];
 
-  for (const { r, isi } of baris) {
-    if (!rapikan(isi.id)) {
-      isi.id = `cb-${String(nomorBerikut++).padStart(4, "0")}`;
-      ws.getRow(r).getCell(posisi.id).value = isi.id;
-      baru.push(`${isi.id} ${rapikan(isi.nama)}`);
+  for (const { r, isi } of objek) {
+    if (!rapikan(isi.ID)) {
+      isi.ID = `cb-${String(nomorBerikut++).padStart(4, "0")}`;
+      ws.getRow(r).getCell(posisi.get("ID")!).value = isi.ID;
+      baru.push(`${isi.ID} ${rapikan(isi.Nama)}`);
     }
-    if (!rapikan(isi.slug)) {
-      const dasar = slugify(SLUG_PENDEK.reduce((s, [re, ke]) => s.replace(re, ke), slugify(isi.nama, 200)));
-      const nomorJalan = isi.alamat.match(/\bno\.?\s*(\d+[a-z]?)/i)?.[1];
+    if (!rapikan(isi.Slug)) {
+      const dasar = slugify(SLUG_PENDEK.reduce((s, [re, ke]) => s.replace(re, ke), slugify(isi.Nama, 200)));
+      const nomorJalan = isi.Alamat.match(/\bno\.?\s*(\d+[a-z]?)/i)?.[1];
       const pilihan = [dasar, nomorJalan && `${dasar}-no-${slugify(nomorJalan)}`].filter(Boolean) as string[];
       let slug = pilihan.find((s) => !slugTerpakai.has(s));
       for (let i = 2; !slug; i++) if (!slugTerpakai.has(`${dasar}-${i}`)) slug = `${dasar}-${i}`;
-      isi.slug = slug;
+      isi.Slug = slug;
       slugTerpakai.add(slug);
-      ws.getRow(r).getCell(posisi.slug).value = slug;
+      ws.getRow(r).getCell(posisi.get("Slug")!).value = slug;
     }
   }
 
   const slugKawasan = new Map(
-    baris.filter((b) => kunci(b.isi.jenis) === "kawasan").map((b) => [kunci(b.isi.nama), rapikan(b.isi.slug)]),
+    objek.filter((b) => kunci(b.isi.Jenis) === "kawasan").map((b) => [kunci(b.isi.Nama), rapikan(b.isi.Slug)]),
   );
+  const bacaanPerId = new Map<string, CagarBudaya["bacaan_terkait"]>();
+  for (const { r, isi } of bacaan) {
+    const id = rapikan(isi.ID);
+    if (!idTerpakai.has(id)) galat.push(`${SHEET_BACAAN} baris ${r}: ID "${id}" tidak ada di sheet ${SHEET}`);
+    if (!rapikan(isi.Judul)) galat.push(`${SHEET_BACAAN} baris ${r}: Judul kosong`);
+    const url = rapikan(isi.URL);
+    const keterangan = rapikan(isi.Keterangan);
+    bacaanPerId.set(id, [
+      ...(bacaanPerId.get(id) ?? []),
+      { judul: rapikan(isi.Judul), ...(url && { url }), ...(keterangan && { keterangan }) },
+    ]);
+  }
   const model3d = JSON.parse(readFileSync(path.join(DATA, "3d-models.json"), "utf8")) as Record<
     string,
     CagarBudaya["model_3d"]
   >;
 
-  const hasil: CagarBudayaMasukan[] = baris.map(({ r, isi }) => {
-    const label = `Baris ${r} (${rapikan(isi.nama) || "tanpa nama"})`;
-    const jenis = JENIS.get(kunci(isi.jenis));
-    if (!jenis) galat.push(`${label}: jenis "${isi.jenis}" tidak dikenal`);
+  const hasil: CagarBudayaMasukan[] = objek.map(({ r, isi }) => {
+    const label = `Baris ${r} (${rapikan(isi.Nama) || "tanpa nama"})`;
+    const jenis = JENIS.get(kunci(isi.Jenis));
+    if (!jenis) galat.push(`${label}: jenis "${isi.Jenis}" tidak dikenal`);
 
-    const wilayah = daftar(isi.wilayah).map((w) => {
+    const wilayah = daftar(isi.Wilayah).map((w) => {
       const kode = WILAYAH.get(kunci(w));
       if (!kode) galat.push(`${label}: wilayah "${w}" tidak dikenal`);
       return kode;
     }) as Wilayah[];
 
     let kawasanInduk: string | null = null;
-    if (rapikan(isi.kawasan)) {
-      kawasanInduk = slugKawasan.get(kunci(isi.kawasan)) ?? null;
-      if (!kawasanInduk) galat.push(`${label}: kawasan "${isi.kawasan}" tidak ada di daftar objek berjenis Kawasan`);
+    if (rapikan(isi.Kawasan)) {
+      kawasanInduk = slugKawasan.get(kunci(isi.Kawasan)) ?? null;
+      if (!kawasanInduk) galat.push(`${label}: kawasan "${isi.Kawasan}" tidak ada di daftar objek berjenis Kawasan`);
     }
 
     let area: string | null = null;
-    if (rapikan(isi.area)) {
-      area = slugify(isi.area);
-      if (!LABEL_AREA[area]) catatan.push(`${label}: area "${isi.area}" belum punya label di src/lib/labels.ts`);
+    if (rapikan(isi.Area)) {
+      area = slugify(isi.Area);
+      if (!LABEL_AREA[area]) catatan.push(`${label}: area "${isi.Area}" belum punya label di src/lib/labels.ts`);
     }
 
-    const milik = KEPEMILIKAN[kunci(isi.kepemilikan)];
-    if (!milik) galat.push(`${label}: kepemilikan "${isi.kepemilikan}" tidak dikenal`);
+    const milik = KEPEMILIKAN[kunci(isi.Kepemilikan)];
+    if (!milik) galat.push(`${label}: kepemilikan "${isi.Kepemilikan}" tidak dikenal`);
     const perorangan = milik?.kepemilikan_detail === "perorangan";
-    if (perorangan && (rapikan(isi.pemilik) || rapikan(isi.pengelola))) {
+    if (perorangan && (rapikan(isi.Pemilik) || rapikan(isi.Pengelola))) {
       catatan.push(`${label}: pemilik perorangan, kolom Pemilik dan Pengelola diabaikan`);
     }
     const lembaga = (s: string) => (perorangan ? null : rapikan(s) || null);
 
-    const { teks: nomorSk, sk } = parseSK(isi.nomorSk);
-    const slug = rapikan(isi.slug);
+    const batas = Object.fromEntries(
+      BATAS.map((b) => [b, rapikan(isi[`Batas ${b}`])]).filter(([, v]) => v),
+    ) as NonNullable<CagarBudaya["batas"]>;
+    const rincian = Object.fromEntries(
+      Object.entries(RINCIAN)
+        .map(([k, kolom]) => [k, rapikan(isi[kolom])])
+        .filter(([, v]) => v),
+    );
+
+    const { teks: nomorSk, sk } = parseSK(isi["Nomor SK"]);
+    const slug = rapikan(isi.Slug);
+    const id = rapikan(isi.ID);
 
     return {
-      id: rapikan(isi.id),
+      id,
       slug,
-      nama: rapikan(isi.nama),
-      kelompok: rapikan(isi.kelompok) || null,
-      nama_dahulu: daftar(isi.namaDahulu),
-      nama_lain: daftar(isi.namaLain),
+      nama: rapikan(isi.Nama),
+      kelompok: rapikan(isi.Kelompok) || null,
+      nama_dahulu: daftar(isi["Nama dahulu"]),
+      nama_lain: daftar(isi["Nama lain"]),
       jenis: jenis!,
       nomor_sk: nomorSk,
       sk,
       wilayah,
-      kecamatan: daftar(isi.kecamatan),
-      kelurahan: daftar(isi.kelurahan),
-      alamat: rapikan(isi.alamat),
-      koordinat: koordinat(isi.koordinat, wilayah, label),
+      kecamatan: daftar(isi.Kecamatan),
+      kelurahan: daftar(isi.Kelurahan),
+      alamat: rapikan(isi.Alamat),
+      koordinat: koordinat(isi.Koordinat, wilayah, label),
       kawasan_induk: kawasanInduk,
       area,
       kepemilikan: milik?.kepemilikan ?? "belum-ada-informasi",
       kepemilikan_detail: milik?.kepemilikan_detail ?? null,
-      pemilik: lembaga(isi.pemilik),
-      pengelola: lembaga(isi.pengelola),
-      nilai_penting: rapikanBaris(isi.nilaiPenting) || null,
-      bacaan_terkait: [],
+      pemilik: lembaga(isi.Pemilik),
+      pengelola: lembaga(isi.Pengelola),
+      nilai_penting: paragraf(isi["Nilai penting"]),
+      deskripsi: paragraf(isi.Deskripsi),
+      sejarah: paragraf(isi.Sejarah),
+      sumber_sejarah: baris(isi["Sumber sejarah"]),
+      rincian,
+      kondisi: kondisi(isi, label),
+      batas: Object.keys(batas).length ? batas : null,
+      akses: paragraf(isi.Akses),
+      lembar_pdf: lembarPdf(isi["Lembar PDF"], label),
+      bacaan_terkait: bacaanPerId.get(id) ?? [],
       foto: [],
       model_3d: model3d[slug] ?? null,
     };
@@ -235,6 +352,9 @@ async function main() {
     hitung((c) => c.kepemilikan),
   );
   console.log(`Koordinat: ${hasil.filter((c) => c.koordinat).length} / ${hasil.length}`);
+  console.log(
+    `Deskripsi: ${hasil.filter((c) => c.deskripsi).length}, kondisi: ${hasil.filter((c) => c.kondisi).length}`,
+  );
   console.log(`Model 3D: ${hasil.filter((c) => c.model_3d).length}`);
 }
 

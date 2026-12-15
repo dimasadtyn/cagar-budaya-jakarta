@@ -52,7 +52,6 @@ export const LABEL = {
 
 export const LABEL_JENIS = LABEL.id.jenis;
 export const LABEL_WILAYAH = LABEL.id.wilayah;
-export const LABEL_KEPEMILIKAN = LABEL.id.kepemilikan;
 
 export const LABEL_AREA: Record<string, string> = {
   menteng: "Menteng",

@@ -61,14 +61,14 @@ Contoh: `/bangunan/masjid-al-azhar/`. Satu template untuk lima jenis, urutan bag
 1. Judul: nama kini, nama dahulu (bila ada), nomor SK, jenis, wilayah, kondisi umum (bila ada).
 2. Lembar data: nomor SK, jenis, rincian per jenis (arsitek, gaya, bahan, ukuran, dst., bila ada), kepemilikan, pemilik/pengelola (instansi saja), alamat, kelurahan/kecamatan/wilayah, kawasan induk.
 3. Deskripsi fisik (bila ada).
-4. Sejarah: dari "Catatan Nilai Penting", berupa paragraf tanpa timeline.
+4. Sejarah: paragraf tanpa timeline. Bila kolom Sejarah kosong, diisi "Catatan Nilai Penting".
 5. Model 3D (hanya lima museum): model HBIM yang disajikan dari situs sendiri, dengan tab model dan album point cloud.
 6. Kondisi keterawatan per elemen, lingkungan, dan keterancaman (bila ada).
 7. Lokasi: peta kecil, akses terdekat dan batas-batas (bila ada), tautan "Buka di peta".
 8. Bacaan terkait (bila ada).
 9. Cagar budaya di sekitar: lima terdekat menurut koordinat.
 
-Isian 1–3 dan 6–8 yang tidak ada di Excel diisi lewat `data/supplements.json` (lihat skema data).
+Semua isian ini diisi di `data/cagar-budaya.xlsx` (lihat skema data).
 
 Bagian yang datanya kosong tidak ditampilkan. Halaman tetap harus terlihat utuh walau hanya berisi judul, lembar data, sejarah satu kalimat, dan lokasi; ini kondisi mayoritas data saat ini.
 
@@ -84,18 +84,9 @@ Template yang sama ditambah daftar cagar budaya di dalam kawasan (dengan filter 
 - `/model-3d/`: daftar lima museum ber-model HBIM (pengganti `/hbim`, `/point-clouds`, `/plan-section`).
 - Halaman 404.
 
-## 5. Pengalihan URL lama
+## 5. Alamat website HBIM lama
 
-Semua URL website HBIM lama harus mengarah ke halaman baru (pengalihan 301 di konfigurasi server, lihat dokumen teknis).
-
-| URL lama                                                                                | Tujuan                                                                             |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `/situs-museum-{nama}`                                                                  | `/bangunan/{slug-museum}/`                                                         |
-| `/hbim`, `/point-clouds`, `/plan-section`                                               | `/model-3d/`                                                                       |
-| `/keadaan-bangunan`, `/keadaan-bangunan-museum-*`                                       | `/model-3d/`                                                                       |
-| `/tentang-kami`                                                                         | `/tentang/`                                                                        |
-| `/arsip-*`, `/literatur-sejarah`, `/sumber-referensi`, `/arsip-referensi`, `/glosarium` | Belum diputuskan (lihat Pertanyaan terbuka)                                        |
-| `/en/about-us`, `/en/site-*`, `/en/hbim` dst.                                           | Padanannya di `/en/` (mis. `/en/about/`, `/en/building/{slug}/`, `/en/3d-models/`) |
+Tidak ada pengalihan. Website HBIM Jakarta dulu dipasang di domain tersendiri yang sudah tidak aktif dan tidak pernah tayang di website Dinas Kebudayaan, jadi alamat lamanya tidak perlu diarahkan ke halaman baru.
 
 ## 6. Kebutuhan non-fungsional
 
@@ -111,18 +102,17 @@ Semua URL website HBIM lama harus mengarah ke halaman baru (pengalihan 301 di ko
 - CMS atau panel admin. Data diperbarui lewat Excel dan build ulang.
 - Terjemahan isi data (nama, sejarah, alamat) ke bahasa Inggris. Antarmuka sudah dua bahasa; isi data tampil dalam bahasa Indonesia di halaman `/en/`.
 - Pemodelan 3D baru, pendataan lapangan, pemotretan baru.
-- Data kondisi keterawatan, arsitek, gaya (belum ada di Excel; isian disiapkan opsional).
+- Pendataan kondisi keterawatan baru. Kondisi yang tampil berasal dari Pemutakhiran Data Cagar Budaya 2022.
 - Periode dibangun, jam buka, timeline (dihapus atas masukan rapat).
 
 ## 8. Kriteria selesai
 
 - [ ] 333 cagar budaya dari Excel tampil, masing-masing dengan halaman sendiri.
-- [ ] Skrip impor menghasilkan `data/heritage-sites.json` dan laporan baris bermasalah tanpa intervensi manual.
+- [ ] Skrip impor menghasilkan `data/heritage-sites.json` dari Excel dan menyebut baris yang bermasalah.
 - [ ] Pencarian menemukan objek lewat nama dahulu (contoh: "Landhuis Vredestein" → Asrama Perikanan).
 - [ ] Filter jenis + wilayah + kepemilikan bisa digabung dan tersimpan di URL.
 - [ ] Peta menampilkan semua objek yang punya koordinat valid.
 - [ ] Lima museum menampilkan model 3D di halaman detailnya.
-- [ ] Semua URL lama di bagian 5 dialihkan.
 - [ ] Lolos kebutuhan non-fungsional di bagian 6.
 - [ ] Panduan pengelolaan data (Excel → build → unggah) diserahkan.
 
@@ -140,12 +130,11 @@ Mengikuti presentasi: 2–27 November 2026.
 
 ## 10. Pertanyaan terbuka
 
-| #   | Pertanyaan                                                                                                                                                | Untuk        | Dampak bila belum dijawab                          |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------- |
-| 1   | Cara mengunggah ke server Disbud (jenis server sudah dikonfirmasi: Apache)                                                                                | Disbud (TI)  | Pemasangan tidak bisa diuji                        |
-| 2   | Halaman arsip, literatur, dan glosarium lama: dipindahkan, digabung ke "Bacaan terkait", atau dihapus?                                                    | Disbud       | Pengalihan URL bagian 5 belum lengkap              |
-| 3   | Foto untuk carousel dan halaman detail, beserta izinnya                                                                                                   | Disbud       | Pakai foto Wikimedia berlisensi terbuka sementara  |
-| 4   | "Kawasan Kota Tua" tercatat di 6 baris: satu objek yang mencakup 6 kelurahan?                                                                             | Disbud       | Dianggap satu objek                                |
-| 5   | Domain/alamat akhir website                                                                                                                               | Disbud       | Canonical URL dan sitemap memakai alamat sementara |
-| 6   | Siapa yang membangun ulang website setelah serah terima                                                                                                   | Disbud + tim | Perlu kesepakatan pemeliharaan                     |
-| 7   | Menteng dan Kebayoran Baru: kawasan cagar budaya yang sudah ditetapkan? Di Excel keduanya punya sheet sendiri tetapi tidak tercatat sebagai objek Kawasan | Disbud       | Hanya jadi filter "Area", tanpa halaman kawasan    |
+| #   | Pertanyaan                                                                                                                                                       | Untuk        | Dampak bila belum dijawab                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------- |
+| 1   | Cara mengunggah ke server Disbud (jenis server sudah dikonfirmasi: Apache)                                                                                       | Disbud (TI)  | Pemasangan tidak bisa diuji                        |
+| 2   | Foto untuk carousel dan halaman detail, beserta izinnya                                                                                                          | Disbud       | Pakai foto Wikimedia berlisensi terbuka sementara  |
+| 3   | "Kawasan Kota Tua" tercatat di 6 baris: satu objek yang mencakup 6 kelurahan?                                                                                    | Disbud       | Dianggap satu objek                                |
+| 4   | Domain/alamat akhir website                                                                                                                                      | Disbud       | Canonical URL dan sitemap memakai alamat sementara |
+| 5   | Siapa yang membangun ulang website setelah serah terima                                                                                                          | Disbud + tim | Perlu kesepakatan pemeliharaan                     |
+| 6   | Menteng dan Kebayoran Baru: kawasan cagar budaya yang sudah ditetapkan? Di Excel Disbud keduanya punya sheet sendiri tetapi tidak tercatat sebagai objek Kawasan | Disbud       | Hanya jadi filter "Area", tanpa halaman kawasan    |

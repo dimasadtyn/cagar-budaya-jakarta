@@ -4,6 +4,7 @@ import { useId, useState, type KeyboardEvent } from "react";
 import type { Bahasa } from "@/lib/labels";
 import type { CagarBudaya } from "@/lib/schema";
 import { TEKS } from "@/lib/messages";
+import { aset } from "@/lib/site";
 import PhotoAlbum from "./PhotoAlbum";
 import css from "./Model3D.module.css";
 
@@ -23,7 +24,7 @@ export default function Model3D({ nama, data, b = "id" }: { nama: string; data: 
   const muat = async () => {
     setMemuat(true);
     const { ModelViewerElement } = await import("@google/model-viewer");
-    ModelViewerElement.meshoptDecoderLocation = "/meshopt-decoder.js";
+    ModelViewerElement.meshoptDecoderLocation = aset("/meshopt-decoder.js");
     setSiap(true);
   };
 

@@ -26,3 +26,10 @@ Thumbs.db
 # Cloudflare
 /.wrangler/
 /.open-next/
+
+# Catatan editor lokal
+/AGENTS.md
+/CLAUDE.md
+
+# Laporan kelengkapan data (npm run report)
+/data/completeness-report.xlsx

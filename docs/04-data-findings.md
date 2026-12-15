@@ -1,6 +1,8 @@
 # Temuan data sumber
 
-Pemeriksaan awal `DT_20250813_DataCagarBudayaDinasKebudayaan_v01.xlsx`, 30 Oktober 2026. Angka di sini dihitung langsung dari Excel; laporan per baris nanti dihasilkan skrip impor (`data/import-report.csv`).
+Pemeriksaan awal `DT_20250813_DataCagarBudayaDinasKebudayaan_v01.xlsx`, 30 Oktober 2026. Angka di sini dihitung langsung dari Excel tersebut.
+
+Sejak 1 Desember 2026 Excel Disbud tidak dipakai lagi. Hasil impornya disusun ulang menjadi `data/cagar-budaya.xlsx` (satu baris per objek, tanpa kolom narahubung), sehingga masalah di bawah ini hanya berlaku untuk Excel Disbud.
 
 ## Isi Excel
 
@@ -38,7 +40,7 @@ Pemeriksaan awal `DT_20250813_DataCagarBudayaDinasKebudayaan_v01.xlsx`, 30 Oktob
 
 ### Perlu dikonfirmasi ke Disbud
 
-1. **Sheet utama dan sheet perwilayah tidak punya ID bersama.** Nama sering ditulis berbeda (hanya 153 dari 332 nama yang sama persis). Usulan: tambahkan kolom No yang sama di kedua sheet.
+1. **Sheet utama dan sheet perwilayah tidak punya ID bersama.** Nama sering ditulis berbeda (hanya 153 dari 332 nama yang sama persis). Usulan: tambahkan kolom No yang sama di kedua sheet. Selesai dengan sendirinya setelah data pindah ke `data/cagar-budaya.xlsx`, yang memakai ID tetap.
 2. **Kawasan Kota Tua di 6 baris**: satu objek yang mencakup 6 kelurahan (Pinangsia, Glodok, Pekojan, Roa Malaka, Ancol, Penjaringan)? Untuk sementara dianggap satu objek.
 3. **±90 objek tanpa status kepemilikan** (kosong, "-", "Tidak ada Informasi"). Ditampilkan "Belum ada informasi".
 4. **48 objek tanpa koordinat.** Tidak muncul di peta sampai dilengkapi.
@@ -50,7 +52,6 @@ Pemeriksaan awal `DT_20250813_DataCagarBudayaDinasKebudayaan_v01.xlsx`, 30 Oktob
 
 Excel memuat nama dan nomor telepon narahubung pemilik/pengelola, termasuk perorangan. Aturan proyek:
 
-- Excel mentah tidak masuk git (`data/source/` di-`.gitignore`).
-- Skrip impor tidak membaca kolom narahubung.
+- Excel Disbud tidak masuk git (`data/source/` di-`.gitignore`).
+- Kolom narahubung tidak pernah dibaca skrip, dan `data/cagar-budaya.xlsx` tidak punya kolom untuk itu.
 - Nama pemilik/pengelola perorangan tidak diimpor; website hanya menampilkan "Non-pemerintah · Perorangan".
-- `data/import-report.csv` tidak boleh memuat nilai dari kolom narahubung.

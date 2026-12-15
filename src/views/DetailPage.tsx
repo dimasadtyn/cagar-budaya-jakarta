@@ -15,7 +15,7 @@ import { anggotaKawasan, cariCagarBudaya, daftarCagarBudaya, terdekat } from "@/
 import { formatJarak, formatKoordinat } from "@/lib/geo";
 import { alternatif, JENIS_EN, LABEL, RUTE, skPendek, tautan, type Bahasa } from "@/lib/labels";
 import { ringkas } from "@/lib/summary";
-import { EMAIL_KONTAK, PENERBIT, URL_SITUS } from "@/lib/site";
+import { ASAL_SITUS, EMAIL_KONTAK, PENERBIT, URL_SITUS } from "@/lib/site";
 import { JENIS, type CagarBudaya, type Jenis } from "@/lib/schema";
 import { TEKS } from "@/lib/messages";
 import css from "./detail.module.css";
@@ -45,7 +45,7 @@ export function metadataDetail(b: Bahasa, jenis: string, slug: string): Metadata
       ...ogDasar(b),
       title: cb.nama,
       url: tautan(cb, b),
-      ...(foto && { images: [{ url: foto.berkas, alt: cb.nama }] }),
+      ...(foto && { images: [{ url: `${ASAL_SITUS}${foto.berkas}`, alt: cb.nama }] }),
     },
   };
 }
@@ -67,7 +67,7 @@ function dataTerstruktur(cb: CagarBudaya, b: Bahasa) {
     description: deskripsi(cb, b),
     url: `${URL_SITUS}${tautan(cb, b)}`,
     inLanguage: b,
-    ...(cb.foto.length > 0 && { image: cb.foto.map((f) => `${URL_SITUS}${f.berkas}`) }),
+    ...(cb.foto.length > 0 && { image: cb.foto.map((f) => `${ASAL_SITUS}${f.berkas}`) }),
     ...(cb.jenis !== "benda" && {
       address: {
         "@type": "PostalAddress",

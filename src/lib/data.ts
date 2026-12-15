@@ -4,24 +4,13 @@ import { join } from "node:path";
 import { z } from "zod";
 import mentah from "../../data/heritage-sites.json";
 import berandaMentah from "../../data/home.json";
-import tambahanMentah from "../../data/supplements.json";
-import survei2022Mentah from "../../data/survey-2022.json";
 import fotoMentah from "../../data/photos.json";
 import { berkasFoto, DaftarFotoSchema } from "./photos";
 import { dokumenCari } from "./search";
 import { jarakMeter } from "./geo";
 import { ringkas } from "./summary";
-import { DataSchema, JENIS, TambahanSchema, WILAYAH, type CagarBudaya, type Jenis, type Wilayah } from "./schema";
-
-function bacaTambahan(isi: unknown, berkas: string) {
-  const hasil = TambahanSchema.parse(isi);
-  const tanpaPasangan = Object.keys(hasil).filter((slug) => !mentah.some((cb) => cb.slug === slug));
-  if (tanpaPasangan.length) throw new Error(`${berkas} memuat slug yang tidak dikenal: ${tanpaPasangan.join(", ")}`);
-  return hasil;
-}
-
-const survei2022 = bacaTambahan(survei2022Mentah, "data/survey-2022.json");
-const tambahan = bacaTambahan(tambahanMentah, "data/supplements.json");
+import { DataSchema, JENIS, WILAYAH, type CagarBudaya, type Jenis, type Wilayah } from "./schema";
+import { aset } from "./site";
 
 const daftarFoto = DaftarFotoSchema.parse(fotoMentah);
 const fotoTanpaPasangan = Object.keys(daftarFoto.objek).filter((slug) => !mentah.some((cb) => cb.slug === slug));
@@ -43,19 +32,16 @@ const fotoObjek = (slug: string) => {
   });
 };
 
-const semua: CagarBudaya[] = DataSchema.parse(
-  mentah.map((cb) => {
-    const s = survei2022[cb.slug];
-    const t = tambahan[cb.slug];
-    return {
-      ...cb,
-      ...s,
-      ...t,
-      rincian: { ...s?.rincian, ...t?.rincian },
-      foto: [...fotoObjek(cb.slug), ...(t?.foto ?? [])],
-    };
-  }),
-);
+const semua: CagarBudaya[] = DataSchema.parse(mentah.map((cb) => ({ ...cb, foto: fotoObjek(cb.slug) }))).map((cb) => ({
+  ...cb,
+  foto: cb.foto.map((f) => ({ ...f, berkas: aset(f.berkas), kecil: f.kecil && aset(f.kecil) })),
+  model_3d: cb.model_3d && {
+    ...cb.model_3d,
+    model: cb.model_3d.model && aset(cb.model_3d.model),
+    point_cloud: cb.model_3d.point_cloud.map(aset),
+  },
+  lembar_pdf: cb.lembar_pdf && { ...cb.lembar_pdf, berkas: aset(cb.lembar_pdf.berkas) },
+}));
 const perSlug = new Map(semua.map((cb) => [cb.slug, cb]));
 
 export { LABEL_AREA, LABEL_JENIS, LABEL_WILAYAH, skPendek, tautan, teksKepemilikan } from "./labels";
@@ -80,8 +66,6 @@ export const cariCagarBudaya = (jenis: string, slug: string) => {
   const cb = perSlug.get(slug);
   return cb?.jenis === jenis ? cb : null;
 };
-
-export const adalahJenis = (s: string): s is Jenis => (JENIS as readonly string[]).includes(s);
 
 export const jumlahPerJenis = () =>
   Object.fromEntries(JENIS.map((j) => [j, semua.filter((cb) => cb.jenis === j).length])) as Record<Jenis, number>;
@@ -113,7 +97,7 @@ const wajibAda = (slug: string) => {
   return cb;
 };
 
-export const slideBeranda = () => beranda.slide.map((s) => ({ ...s, cb: wajibAda(s.slug) }));
+export const slideBeranda = () => beranda.slide.map((s) => ({ ...s, foto: aset(s.foto), cb: wajibAda(s.slug) }));
 
 export const pernahBernamaLain = () =>
   beranda.pernah_bernama_lain.map(wajibAda).filter((cb) => cb.nama_dahulu.length > 0);
