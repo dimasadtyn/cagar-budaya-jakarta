@@ -44,7 +44,6 @@ Excel ini tidak memuat nama atau nomor telepon narahubung, sehingga aman masuk r
 
 ```
 data/       Excel data cagar budaya, daftar foto, model 3D, dan hasil impor
-docs/       kebutuhan produk, skema data, keputusan teknis, panduan pengelolaan
 scripts/    skrip impor Excel, konversi model 3D, dan pascabuild
 server/     konfigurasi Apache/nginx: header keamanan, cache, halaman 404
 wrangler.jsonc  konfigurasi Cloudflare; header-nya di public/_headers
@@ -53,19 +52,9 @@ src/views/  isi halaman
 src/components/, src/lib/, src/styles/
 ```
 
-Rincian tiap folder ada di [docs/03-technical-decisions.md](docs/03-technical-decisions.md#struktur-folder).
+## Panduan
 
-## Dokumen
-
-| Dokumen                                                     | Isi                                                                         |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [01-prd.md](docs/01-prd.md)                                 | Kebutuhan produk: halaman, fitur, kriteria selesai                          |
-| [02-data-schema.md](docs/02-data-schema.md)                 | Format data dan kolom Excel                                                 |
-| [03-technical-decisions.md](docs/03-technical-decisions.md) | Stack, struktur folder, dua bahasa, peta, build dan pemasangan              |
-| [04-data-findings.md](docs/04-data-findings.md)             | Hasil pemeriksaan Excel Disbud sebelum diganti Excel sendiri                |
-| [05-maintenance-guide.md](docs/05-maintenance-guide.md)     | Untuk petugas: memperbarui data di Excel, menambah foto, memasang di server |
-| [06-work-log.md](docs/06-work-log.md)                       | Laporan pekerjaan per tahap dan hal yang masih menunggu Disbud              |
-| [07-security-audit.md](docs/07-security-audit.md)           | Hasil audit keamanan dan tindak lanjutnya                                   |
+Panduan untuk petugas ada di **Modul Penggunaan dan Pengelolaan Website Cagar Budaya Jakarta**, yang diserahkan terpisah dari repo ini. Isinya antara lain cara memperbarui data di Excel, menambah foto, dan memasang website di server Apache (bagian 4.10).
 
 ## Lisensi konten
 
